@@ -28,6 +28,24 @@
 
 ---
 
+## 界面预览
+
+> 以下截图使用脱敏示例数据渲染。
+
+### 空间概览（浅色主题）
+![空间概览（浅色主题）](./docs/screenshots/overview-light.png)
+
+### 重复文件清理与一步直达操作栏
+![重复文件清理与一步直达操作栏](./docs/screenshots/duplicates-dock.png)
+
+### 回收站管理（多盘符汇总与极速清理）
+![回收站管理](./docs/screenshots/recycle-bin.png)
+
+### 空间概览（深色主题）
+![空间概览（深色主题）](./docs/screenshots/overview-dark.png)
+
+---
+
 ## 核心特性
 
 - **安全目录自动探测**：自动识别浏览器默认下载目录、微信 4.0（`xwechat_files\<账号>\msg\file` / `msg\video`）以及微信 3.x（`WeChat Files\<账号>\FileStorage\File` / `Video`），视频目录默认不勾选；严格排除 `db_storage`、`config`、`Backup`。
