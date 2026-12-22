@@ -1,0 +1,23 @@
+# 构建产物
+dist/
+build/
+out/
+*.exe
+*.dll
+*.pdb
+
+# 临时与日志文件
+*.tmp
+*.log
+*.bak
+
+# 编辑器与系统文件
+.vs/
+.vscode/
+.idea/
+*.user
+Thumbs.db
+desktop.ini
+
+# 运行时本地缓存
+last_scan_cache.json

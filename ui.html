@@ -1,0 +1,3325 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>轻清 · 微信与浏览器文件清理</title>
+  <link rel="icon" type="image/png" sizes="256x256" href="/app-icon.png?v=3" />
+  <link rel="shortcut icon" href="/favicon.ico?v=3" />
+  <style>
+    :root {
+      --bg: #f5f5f3;
+      --sidebar-bg: #fafaf8;
+      --surface: #ffffff;
+      --surface-2: #f4f4f1;
+      --surface-hover: #ecece8;
+      --border: #e5e5e0;
+      --border-strong: #d3d3cc;
+      --text: #18181b;
+      --text-2: #52525b;
+      --text-3: #8a8a91;
+      --accent-btn: #1c1d21;
+      --accent-btn-hover: #2d2f36;
+      --accent-btn-text: #ffffff;
+      --primary: #2f5ea8;
+      --primary-soft: #eef3fa;
+      --primary-border: rgba(47, 94, 168, 0.28);
+      --primary-text: #244b8a;
+      --wechat: #247a5e;
+      --wechat-soft: #ecf6f2;
+      --amber: #b8732a;
+      --amber-soft: #faf3ea;
+      --amber-text: #8f571c;
+      --danger: #c43d3d;
+      --danger-hover: #a83030;
+      --danger-soft: #fbf0f0;
+      --purple: #6b6199;
+      --purple-soft: #f3f1f8;
+      --disk-fill: #4b5262;
+      --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04);
+      --shadow-md: 0 6px 18px rgba(24, 24, 27, 0.06);
+      --shadow-lg: 0 16px 40px rgba(24, 24, 27, 0.14);
+      --dock-bg: rgba(255, 255, 255, 0.94);
+      --backdrop: rgba(24, 24, 27, 0.36);
+      --radius: 12px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --sidebar-w: 238px;
+      --ctrl-h: 34px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111214;
+      --sidebar-bg: #151618;
+      --surface: #1a1b1e;
+      --surface-2: #212226;
+      --surface-hover: #282a2f;
+      --border: #2a2c32;
+      --border-strong: #3a3d45;
+      --text: #f1f2f4;
+      --text-2: #a8abb3;
+      --text-3: #71757e;
+      --accent-btn: #ededef;
+      --accent-btn-hover: #ffffff;
+      --accent-btn-text: #141518;
+      --primary: #7aa3e0;
+      --primary-soft: rgba(122, 163, 224, 0.14);
+      --primary-border: rgba(122, 163, 224, 0.34);
+      --primary-text: #9cbce9;
+      --wechat: #5ab594;
+      --wechat-soft: rgba(90, 181, 148, 0.13);
+      --amber: #d4974e;
+      --amber-soft: rgba(212, 151, 78, 0.14);
+      --amber-text: #e2b274;
+      --danger: #e06666;
+      --danger-hover: #cc5252;
+      --danger-soft: rgba(224, 102, 102, 0.14);
+      --purple: #9e94cc;
+      --purple-soft: rgba(158, 148, 204, 0.14);
+      --disk-fill: #7d8596;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.36);
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.56), 0 0 0 1px rgba(255, 255, 255, 0.05);
+      --dock-bg: rgba(26, 27, 30, 0.94);
+      --backdrop: rgba(0, 0, 0, 0.62);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: "Microsoft YaHei UI", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      line-height: 1.5;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 统一细滚动条 */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
+    ::-webkit-scrollbar-track { background: transparent; }
+
+    .app-shell { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+
+    /* ================= 左侧边栏 ================= */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 12px 14px;
+      user-select: none;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 2px 8px 18px; }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 9px;
+      background: var(--accent-btn); color: var(--accent-btn-text);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 14.5px; font-weight: 700; color: var(--text); line-height: 1.2; letter-spacing: 0.1px; }
+    .brand-badge {
+      display: block; margin-top: 2px;
+      font-size: 11px; font-weight: 400; color: var(--text-3);
+      background: transparent; padding: 0;
+    }
+    .nav-label { font-size: 11px; font-weight: 600; color: var(--text-3); padding: 4px 12px 6px; letter-spacing: 0.6px; }
+    .nav-list { display: flex; flex-direction: column; gap: 3px; }
+    .nav-item {
+      position: relative;
+      display: flex; align-items: center; gap: 10px; padding: 9px 12px 9px 14px; border-radius: 8px;
+      border: none; background: transparent; color: var(--text-2); font-size: 13.5px; font-weight: 500;
+      cursor: pointer; font-family: inherit; width: 100%; text-align: left; transition: all 0.14s ease;
+    }
+    .nav-item::before {
+      content: ""; position: absolute; left: 4px; top: 50%; transform: translateY(-50%) scaleY(0);
+      width: 2.5px; height: 16px; border-radius: 999px;
+      background: var(--text); transition: transform 0.16s ease;
+    }
+    .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.78; }
+    .nav-item:hover { background: var(--surface-2); color: var(--text); }
+    .nav-item.active { background: var(--surface-hover); color: var(--text); font-weight: 600; }
+    .nav-item.active::before { transform: translateY(-50%) scaleY(1); }
+    .nav-item.active svg { opacity: 1; }
+    .nav-pill {
+      margin-left: auto; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px;
+      background: var(--surface-2); color: var(--text-3); border: 1px solid var(--border); font-variant-numeric: tabular-nums;
+      max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .nav-item.active .nav-pill { background: var(--surface); color: var(--text-2); border-color: var(--border-strong); }
+    .nav-pill.warn { background: var(--amber-soft); color: var(--amber-text); border-color: rgba(184, 115, 42, 0.22); }
+
+    /* 侧边栏底部磁盘 */
+    .sidebar-disks { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border); }
+    .disk-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 4px 8px; font-size: 11.5px; font-weight: 600; color: var(--text-3);
+    }
+    .icon-btn {
+      border: 1px solid transparent; background: transparent; color: var(--text-3);
+      width: 28px; height: 28px; border-radius: 8px; display: inline-flex;
+      align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;
+    }
+    .icon-btn:hover { background: var(--surface-hover); color: var(--text); }
+    .mini-disk {
+      padding: 9px 11px; border-radius: 11px; background: var(--surface-2);
+      border: 1px solid var(--border); margin-bottom: 8px;
+    }
+    .mini-disk:last-child { margin-bottom: 0; }
+    .mini-disk-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+    .disk-name-wrap { display: inline-flex; align-items: center; gap: 6px; }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--disk-fill); flex-shrink: 0; }
+    .status-dot.warn { background: var(--amber); }
+    .status-dot.danger { background: var(--danger); }
+    .mini-disk-track { height: 5px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .mini-disk-fill { height: 100%; border-radius: 999px; background: var(--disk-fill); transition: width 0.35s ease; }
+    .mini-disk-fill.warn { background: var(--amber); }
+    .mini-disk-fill.danger { background: var(--danger); }
+    .mini-disk-sub { margin-top: 5px; display: flex; justify-content: space-between; font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+    /* ================= 主区域与顶栏 ================= */
+    .main-area { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+    .topbar {
+      height: 62px; flex-shrink: 0; background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 22px; display: flex; align-items: center; gap: 10px; position: relative; z-index: 30;
+    }
+    .back-btn {
+      display: none; align-items: center; gap: 4px; height: var(--ctrl-h); padding: 0 11px 0 8px;
+      border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface-2);
+      color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer; font-family: inherit;
+      white-space: nowrap; transition: all 0.14s ease;
+    }
+    .back-btn.show { display: inline-flex; }
+    .back-btn:hover { background: var(--primary-soft); color: var(--primary-text); border-color: var(--primary-border); }
+    .topbar-title-wrap { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .topbar-title { font-size: 17px; font-weight: 700; color: var(--text); margin: 0; white-space: nowrap; }
+    .status-chip {
+      display: none; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 500;
+      color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border);
+      padding: 2px 9px; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums;
+      max-width: 170px; overflow: hidden; text-overflow: ellipsis; flex-shrink: 1;
+    }
+    .status-chip.cache { color: var(--text-3); background: var(--surface-2); }
+    .status-chip.show { display: inline-flex; }
+
+    .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+
+    /* 搜索框（内置清空 ×） */
+    .search-box { position: relative; width: 224px; transition: width 0.18s ease; }
+    @media (max-width: 1160px) {
+      .search-box { width: 165px; }
+      .split-tag { display: none; }
+    }
+    .search-box .icon-search {
+      position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+      width: 14px; height: 14px; color: var(--text-3); pointer-events: none;
+    }
+    .search-box input {
+      width: 100%; height: var(--ctrl-h); padding: 0 28px 0 31px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      font-size: 12.5px; font-family: inherit; outline: none; transition: all 0.15s ease;
+    }
+    .search-box input::placeholder { color: var(--text-3); }
+    .search-box input:focus {
+      border-color: var(--border-strong); background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(47, 94, 168, 0.10);
+    }
+    .search-clear {
+      display: none; position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      width: 20px; height: 20px; border: none; border-radius: 50%; background: var(--border);
+      color: var(--text-2); cursor: pointer; align-items: center; justify-content: center;
+      padding: 0; font-size: 13px; line-height: 1; transition: all 0.14s ease;
+    }
+    .search-clear:hover { background: var(--border-strong); color: var(--text); }
+    .search-box.has-val .search-clear { display: inline-flex; }
+
+    /* 扫描组合按钮 (Split Button) */
+    .split-scan {
+      position: relative; display: inline-flex; align-items: stretch; height: var(--ctrl-h);
+      border-radius: var(--radius-sm); box-shadow: var(--shadow-sm);
+    }
+    .split-main {
+      display: inline-flex; align-items: center; gap: 6px; padding: 0 13px;
+      border: none; border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+      background: var(--accent-btn); color: var(--accent-btn-text);
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
+      font-family: inherit; white-space: nowrap; transition: background 0.15s ease;
+    }
+    .split-main:hover:not(:disabled) { background: var(--accent-btn-hover); }
+    .split-main:disabled { opacity: 0.58; cursor: not-allowed; }
+    .split-tag {
+      font-size: 10.5px; font-weight: 600; background: rgba(255, 255, 255, 0.16);
+      padding: 1px 6px; border-radius: 999px; letter-spacing: 0.1px;
+    }
+    [data-theme="dark"] .split-tag { background: rgba(0, 0, 0, 0.10); }
+    .split-arrow {
+      display: inline-flex; align-items: center; justify-content: center; width: 28px;
+      border: none; border-left: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      background: var(--accent-btn); color: var(--accent-btn-text);
+      cursor: pointer; transition: background 0.15s ease;
+    }
+    [data-theme="dark"] .split-arrow { border-left-color: rgba(0, 0, 0, 0.14); }
+    .split-arrow:hover:not(:disabled) { background: var(--accent-btn-hover); }
+    .split-arrow svg { width: 13px; height: 13px; transition: transform 0.18s ease; }
+    .split-scan.open .split-arrow svg { transform: rotate(180deg); }
+    .split-menu {
+      position: absolute; top: calc(100% + 7px); right: 0; min-width: 210px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      box-shadow: var(--shadow-lg); padding: 6px; display: none; z-index: 95;
+      animation: menuIn 0.14s ease;
+    }
+    .split-scan.open .split-menu { display: block; }
+    .split-menu-hd { font-size: 11px; font-weight: 600; color: var(--text-3); padding: 4px 10px 6px; }
+
+    /* ================= 自定义现代下拉组件 ================= */
+    .c-select { position: relative; display: inline-block; }
+    .c-select-btn {
+      display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
+      height: var(--ctrl-h); min-width: 110px; padding: 0 10px 0 12px;
+      border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 12.5px; font-weight: 500;
+      cursor: pointer; font-family: inherit; white-space: nowrap; transition: all 0.15s ease;
+    }
+    .c-select-btn:hover { border-color: var(--border-strong); background: var(--surface); }
+    .c-select.open .c-select-btn {
+      border-color: var(--border-strong); background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(47, 94, 168, 0.10);
+    }
+    .c-select.is-active .c-select-btn {
+      background: var(--primary-soft); border-color: var(--primary-border);
+      color: var(--primary-text); font-weight: 600;
+    }
+    .c-select-chev { width: 13px; height: 13px; opacity: 0.65; transition: transform 0.18s ease; flex-shrink: 0; }
+    .c-select.open .c-select-chev { transform: rotate(180deg); opacity: 1; }
+    .c-select-menu {
+      position: absolute; top: calc(100% + 6px); left: 0; min-width: 100%; width: max-content;
+      max-width: 240px; max-height: 280px; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      box-shadow: var(--shadow-lg); padding: 5px; display: none; z-index: 90;
+      animation: menuIn 0.14s ease;
+    }
+    .c-select.open .c-select-menu { display: block; }
+    .c-select-menu.align-right { left: auto; right: 0; }
+    @keyframes menuIn { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .c-opt {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      width: 100%; border: none; background: transparent; color: var(--text-2);
+      padding: 7.5px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 500;
+      cursor: pointer; font-family: inherit; text-align: left; transition: all 0.12s ease;
+    }
+    .c-opt:hover { background: var(--surface-hover); color: var(--text); }
+    .c-opt.selected { background: var(--primary-soft); color: var(--primary-text); font-weight: 600; }
+    .c-opt-sub { display: block; font-size: 11px; color: var(--text-3); font-weight: 400; margin-top: 1px; }
+    .c-opt-check { width: 14px; height: 14px; flex-shrink: 0; opacity: 0; color: var(--primary-text); }
+    .c-opt.selected .c-opt-check { opacity: 1; }
+
+    /* 扫描进度条 */
+    .scan-strip {
+      display: none; align-items: center; gap: 12px; padding: 8px 22px;
+      background: var(--surface-2); border-bottom: 1px solid var(--border);
+      font-size: 12.5px; font-weight: 500; color: var(--text-2);
+    }
+    .scan-strip.active { display: flex; }
+    .scan-track { flex: 1; height: 5px; border-radius: 999px; background: var(--border); overflow: hidden; }
+    .scan-fill {
+      height: 100%; border-radius: 999px;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .content { flex: 1; overflow-y: auto; padding: 18px 22px 108px; }
+    .view { display: none; animation: viewIn 0.18s ease; }
+    .view.active { display: block; }
+    @keyframes viewIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* 通用按钮 */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      height: var(--ctrl-h); padding: 0 13px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: 12.5px; font-weight: 500; cursor: pointer; font-family: inherit;
+      white-space: nowrap; transition: all 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm { height: 30px; padding: 0 10px; font-size: 12px; border-radius: 8px; }
+    .btn-primary {
+      border: none; background: var(--accent-btn);
+      color: var(--accent-btn-text); font-weight: 600; box-shadow: var(--shadow-sm);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-btn-hover); }
+    .btn-soft { border-color: var(--border-strong); background: var(--surface-2); color: var(--text); font-weight: 600; }
+    .btn-soft:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--border-strong); }
+    button:focus { outline: none; }
+    button:focus-visible { box-shadow: 0 0 0 2px rgba(47, 94, 168, 0.36); }
+    .split-main:focus-visible, .split-arrow:focus-visible { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.5); }
+
+    .btn-move { border-color: rgba(36, 122, 94, 0.28); background: var(--wechat-soft); color: var(--wechat); font-weight: 600; }
+    [data-theme="dark"] .btn-move { border-color: rgba(90, 181, 148, 0.36); background: var(--wechat-soft); color: var(--wechat); }
+    .btn-move:hover:not(:disabled) { filter: brightness(0.96); background: var(--wechat-soft); }
+    .btn-danger {
+      border: none; background: var(--danger);
+      color: #fff; font-weight: 600; box-shadow: var(--shadow-sm);
+    }
+    .btn-danger:hover:not(:disabled) { background: var(--danger-hover); }
+    .btn-act {
+      display: inline-flex; align-items: center; gap: 3px; height: 26px; padding: 0 7px;
+      border: none; border-radius: 7px; background: transparent; color: var(--text-3);
+      font-size: 12px; font-weight: 500; cursor: pointer; font-family: inherit;
+      white-space: nowrap; flex-shrink: 0; transition: all 0.14s ease;
+    }
+    .btn-act svg { width: 13px; height: 13px; }
+    .btn-act:hover { background: var(--primary-soft); color: var(--primary-text); }
+
+    /* ================= 卡片与概览 ================= */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); }
+    .card-hd { display: flex; align-items: center; justify-content: space-between; padding: 15px 20px 10px; gap: 12px; }
+    .card-title { font-size: 14.5px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; }
+    .card-sub { font-size: 12px; color: var(--text-3); margin-top: 1px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+    @media (max-width: 1080px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 15px 17px; box-shadow: var(--shadow-sm); display: flex; align-items: flex-start; gap: 13px;
+      transition: border-color 0.15s ease;
+    }
+    .kpi-card:hover { border-color: var(--border-strong); }
+    .kpi-icon {
+      width: 38px; height: 38px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2);
+    }
+    .kpi-icon svg { width: 18px; height: 18px; }
+    .kpi-icon.blue { color: var(--text-2); }
+    .kpi-icon.amber { color: var(--amber-text); }
+    .kpi-icon.red { color: var(--text-2); }
+    .kpi-icon.green { color: var(--wechat); }
+    .kpi-body { min-width: 0; }
+    .kpi-label { font-size: 12px; color: var(--text-3); font-weight: 500; }
+    .kpi-value { font-size: 21px; font-weight: 800; color: var(--text); line-height: 1.25; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 11.5px; color: var(--text-2); margin-top: 2px; }
+
+    .ov-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+    @media (max-width: 1020px) { .ov-grid { grid-template-columns: 1fr; } }
+
+    /* SVG 环形饼图 */
+    .donut-wrap { display: flex; align-items: center; gap: 22px; padding: 6px 20px 20px; flex-wrap: wrap; }
+    .donut-svg-box { width: 204px; height: 204px; position: relative; flex-shrink: 0; }
+    .donut-svg { width: 100%; height: 100%; overflow: visible; }
+    .donut-arc { fill: none; stroke-width: 28; cursor: pointer; transition: stroke-width 0.18s ease, opacity 0.18s ease; }
+    .donut-arc.dim { opacity: 0.38; }
+    .donut-arc.hi { stroke-width: 34; }
+    .donut-center {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; pointer-events: none; text-align: center; padding: 0 34px;
+    }
+    .donut-center-val { font-size: 18px; font-weight: 800; color: var(--text); line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .donut-center-lbl { font-size: 11px; color: var(--text-3); margin-top: 3px; }
+    .legend-list { flex: 1; min-width: 170px; display: flex; flex-direction: column; gap: 6px; }
+    .legend-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; cursor: pointer; transition: background 0.14s ease; }
+    .legend-item:hover, .legend-item.hi { background: var(--surface-hover); }
+    .legend-dot { width: 10px; height: 10px; border-radius: 999px; flex-shrink: 0; }
+    .legend-meta { flex: 1; min-width: 0; }
+    .legend-name { font-size: 13px; font-weight: 600; color: var(--text); }
+    .legend-sub { font-size: 11.5px; color: var(--text-3); }
+    .legend-val { text-align: right; font-size: 13px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+    .legend-pct { font-size: 11px; color: var(--text-3); font-weight: 500; }
+
+    /* 横向条形图 */
+    .bar-chart { padding: 6px 20px 20px; display: flex; flex-direction: column; gap: 10px; }
+    .bar-row { display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 5px 8px; border-radius: 8px; transition: background 0.14s ease; }
+    .bar-row:hover { background: var(--surface-hover); }
+    .bar-name { width: 48px; font-size: 12.5px; font-weight: 500; color: var(--text-2); flex-shrink: 0; }
+    .bar-track { flex: 1; height: 8px; border-radius: 999px; background: var(--surface-hover); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+    .bar-stat { width: 156px; text-align: right; font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .bar-stat strong { color: var(--text); font-weight: 600; }
+
+    /* 重复占比条 */
+    .ratio-body { padding: 6px 20px 18px; }
+    .ratio-track { height: 10px; border-radius: 999px; background: var(--surface-hover); overflow: hidden; display: flex; margin-bottom: 10px; }
+    .ratio-fill-dup { height: 100%; background: var(--amber); border-radius: 999px; transition: width 0.4s ease; }
+    .ratio-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--text-2); }
+
+    /* Top 10 大文件 */
+    .top-list { padding: 4px 14px 14px; }
+    .top-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; transition: background 0.14s ease; cursor: pointer; }
+    .top-item:hover { background: var(--surface-hover); }
+    .top-item.selected { background: var(--danger-soft); }
+    .rank-num {
+      width: 22px; height: 22px; border-radius: 6px; font-size: 11px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      background: var(--surface-2); color: var(--text-3); border: 1px solid var(--border); font-variant-numeric: tabular-nums;
+    }
+    .rank-num.r1 { background: var(--accent-btn); color: var(--accent-btn-text); border-color: transparent; }
+    .rank-num.r2 { background: var(--surface-hover); color: var(--text); border-color: var(--border-strong); }
+    .rank-num.r3 { background: var(--amber-soft); color: var(--amber-text); border-color: rgba(184, 115, 42, 0.24); }
+    .type-badge { width: 32px; height: 32px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 700; flex-shrink: 0; letter-spacing: 0.2px; }
+    .type-dot-badge { width: 26px; height: 22px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 8.5px; font-weight: 700; flex-shrink: 0; letter-spacing: 0.1px; }
+    .top-info { flex: 1; min-width: 0; }
+    .top-name { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }
+    .top-name-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .top-bar-wrap { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+    .micro-track { width: 100px; height: 5px; border-radius: 999px; background: var(--border); overflow: hidden; flex-shrink: 0; }
+    .micro-fill { height: 100%; border-radius: 999px; background: var(--primary); }
+    .top-size { font-size: 13px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; min-width: 72px; text-align: right; }
+
+    /* 胶囊标签 */
+    .chip { display: inline-flex; align-items: center; padding: 1.5px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; line-height: 1.5; }
+    .chip-wechat { background: var(--wechat-soft); color: var(--wechat); }
+    .chip-wechat_video { background: var(--amber-soft); color: var(--amber-text); }
+    .chip-browser { background: var(--primary-soft); color: var(--primary-text); }
+    .chip-custom { background: var(--purple-soft); color: var(--purple); }
+    .chip-dup { background: var(--amber-soft); color: var(--amber-text); }
+    .chip-newest { background: var(--wechat-soft); color: var(--wechat); border: 1px solid rgba(36, 122, 94, 0.22); }
+    .chip-dup-btn {
+      background: var(--amber-soft); color: var(--amber-text); border: 1px solid rgba(184, 115, 42, 0.25);
+      cursor: pointer; font-family: inherit; transition: all 0.14s ease;
+    }
+    .chip-dup-btn:hover { filter: brightness(0.95); }
+    [data-theme="dark"] .chip-dup-btn:hover { filter: brightness(1.12); }
+    .chip-copy { background: var(--surface-hover); color: var(--text-3); border: 1px solid var(--border); }
+    .chip-danger { background: var(--danger-soft); color: var(--danger); }
+
+    /* 工具栏 */
+    .toolbar {
+      padding: 13px 16px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow-sm); margin-bottom: 13px;
+      display: flex; flex-direction: column; gap: 10px; position: relative; z-index: 20;
+    }
+    .toolbar-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .check-pill {
+      display: inline-flex; align-items: center; gap: 6px; height: var(--ctrl-h); padding: 0 11px;
+      border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface-2);
+      font-size: 12.5px; font-weight: 500; color: var(--text-2); cursor: pointer; user-select: none;
+      transition: all 0.14s ease;
+    }
+    .check-pill:hover { border-color: var(--border-strong); color: var(--text); }
+    .check-pill.is-active { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary-text); font-weight: 600; }
+
+    .focus-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 14px; border-radius: 10px; background: var(--primary-soft);
+      border: 1px solid var(--primary-border); color: var(--primary-text);
+      font-size: 12.5px; font-weight: 500; margin-bottom: 12px;
+    }
+    .focus-banner.show { display: flex; }
+
+    /* 重复/同名系列分组卡片 */
+    .dup-list { display: flex; flex-direction: column; gap: 12px; }
+    .dup-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .dup-card.warn-all { border-color: var(--amber); }
+    .dup-card-hd {
+      padding: 11px 16px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .dup-title-box { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+    .dup-name { font-size: 13.5px; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dup-meta { display: flex; align-items: center; gap: 12px; font-size: 12.5px; color: var(--text-2); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    .dup-reclaim { color: var(--amber-text); font-weight: 700; }
+    .dup-row { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--border); transition: background 0.12s ease; cursor: pointer; }
+    .dup-row:last-child { border-bottom: none; }
+    .dup-row:hover { background: var(--surface-hover); }
+    .dup-row.selected { background: var(--danger-soft); }
+    .dup-row-main { flex: 1; min-width: 0; }
+    .dup-row-name { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 13px; font-weight: 600; color: var(--text); overflow-wrap: break-word; }
+    .dup-row-path { font-size: 11.5px; color: var(--text-3); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dup-row-size { font-size: 12.5px; font-weight: 700; color: var(--text); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .dup-row-time { font-size: 12px; color: var(--text-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .row-actions { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; }
+
+    /* 自定义复选框 */
+    input[type="checkbox"].chk {
+      appearance: none; -webkit-appearance: none;
+      width: 17px; height: 17px; margin: 0; border: 1.8px solid var(--border-strong);
+      border-radius: 5px; background: var(--surface); cursor: pointer; flex-shrink: 0;
+      position: relative; transition: all 0.14s ease; vertical-align: middle;
+    }
+    input[type="checkbox"].chk:hover { border-color: var(--primary); }
+    input[type="checkbox"].chk:checked { background: var(--danger); border-color: var(--danger); }
+    input[type="checkbox"].chk:checked::after {
+      content: ""; position: absolute; left: 4.5px; top: 1.2px; width: 4.5px; height: 8.5px;
+      border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(42deg);
+    }
+    .check-pill input[type="checkbox"].chk { width: 15px; height: 15px; border-radius: 4px; }
+    .check-pill input[type="checkbox"].chk:checked { background: var(--primary); border-color: var(--primary); }
+    .check-pill input[type="checkbox"].chk:checked::after { left: 4px; top: 1px; width: 4px; height: 7px; }
+
+    /* ================= 全部文件表格 ================= */
+    .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; min-width: 960px; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+    th {
+      text-align: left; padding: 10px 12px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+      color: var(--text-3); font-size: 12px; font-weight: 600; white-space: nowrap; user-select: none;
+    }
+    th.col-chk, td.col-chk { width: 44px; text-align: center; padding-left: 8px; padding-right: 4px; }
+    th.col-name, td.col-name { width: auto; min-width: 240px; }
+    th.col-src, td.col-src { width: 96px; }
+    th.col-type, td.col-type { width: 70px; }
+    th.col-size, td.col-size { width: 104px; }
+    th.col-time, td.col-time { width: 140px; }
+    th.col-dir, td.col-dir { width: 165px; }
+    th.col-act, td.col-act { width: 148px; text-align: right; padding-right: 14px; }
+    td.col-act .row-actions { justify-content: flex-end; }
+    th.sortable { cursor: pointer; transition: color 0.14s ease; }
+    th.sortable:hover { color: var(--primary-text); }
+    th.sortable.active { color: var(--primary-text); }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tbody tr { transition: background 0.12s ease; cursor: pointer; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--surface-hover); }
+    tbody tr.selected td { background: var(--danger-soft); }
+    .name-cell-inner { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .name-text-wrap { min-width: 0; overflow-wrap: break-word; word-break: break-word; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .name-main { font-weight: 500; color: var(--text); }
+    .td-dir { font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .td-size { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--text); }
+    .td-time { white-space: nowrap; font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+    /* 分页 */
+    .pager {
+      margin-top: 13px; padding: 10px 16px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between;
+      font-size: 12.5px; color: var(--text-2); flex-wrap: wrap; gap: 10px;
+    }
+    .pager-btns { display: flex; gap: 6px; }
+
+    /* 扫描目录开关卡片 */
+    .dir-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(370px, 1fr)); gap: 14px; }
+    .dir-card {
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius);
+      padding: 16px 18px; display: flex; align-items: flex-start; gap: 14px; transition: all 0.16s ease;
+    }
+    .dir-card.enabled { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+    .dir-card-info { flex: 1; min-width: 0; }
+    .dir-card-title { font-size: 14px; font-weight: 700; color: var(--text); margin-top: 6px; }
+    .dir-card-path {
+      font-size: 12px; color: var(--text-2); margin-top: 4px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .dir-card-note { font-size: 11.5px; color: var(--text-3); margin-top: 4px; }
+
+    .switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; margin-top: 2px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: var(--border-strong); border-radius: 999px; cursor: pointer; transition: 0.2s ease; }
+    .slider::before {
+      content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px;
+      background: #fff; border-radius: 50%; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18); transition: 0.2s ease;
+    }
+    .switch input:checked + .slider { background: var(--primary); }
+    .switch input:checked + .slider::before { transform: translateX(18px); }
+
+    .empty {
+      padding: 52px 24px; text-align: center; color: var(--text-3);
+      background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius);
+    }
+    .empty-title { font-size: 15.5px; font-weight: 700; color: var(--text-2); margin-bottom: 6px; }
+
+    /* ================= 回收站模块 ================= */
+    .recycle-hero {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow-sm); padding: 16px 20px; margin-bottom: 13px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .recycle-hero-left { display: flex; align-items: center; gap: 16px; min-width: 0; flex-wrap: wrap; }
+    .recycle-hero-icon {
+      width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--danger);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .recycle-hero-title { font-size: 18px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; line-height: 1.25; }
+    .recycle-hero-sub { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+    .drive-chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .drive-chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px;
+      border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .drive-chip strong { color: var(--text); }
+    .recycle-hero-actions { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+    .chip-drive { background: var(--surface-hover); color: var(--text-2); border: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+    .btn-act.danger:hover { background: var(--danger-soft); color: var(--danger); }
+    .btn-act.restore:hover { background: var(--wechat-soft); color: var(--wechat); }
+
+    /* ================= 底部悬浮动作条（相对主内容区居中） ================= */
+    .dock {
+      position: fixed; left: calc(50% + (var(--sidebar-w) / 2)); bottom: 20px;
+      transform: translate(-50%, 140%); opacity: 0; pointer-events: none;
+      background: var(--dock-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-strong); border-radius: 12px; box-shadow: var(--shadow-lg);
+      padding: 8px 10px 8px 14px; display: flex; align-items: center; gap: 10px;
+      z-index: 60; transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+      max-width: calc(100vw - var(--sidebar-w) - 36px); flex-wrap: nowrap;
+    }
+    @media (max-width: 900px) {
+      .dock { left: 50%; max-width: calc(100vw - 24px); flex-wrap: wrap; }
+    }
+    .dock.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+    .dock-stat { font-size: 13px; font-weight: 500; color: var(--text-2); white-space: nowrap; }
+    .dock-stat strong { color: var(--text); font-size: 14.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .dock-clear-btn {
+      display: inline-flex; align-items: center; gap: 3px; height: 26px; padding: 0 8px;
+      border: none; border-radius: 6px; background: transparent; color: var(--text-3);
+      font-size: 12px; font-weight: 500; cursor: pointer; font-family: inherit;
+      white-space: nowrap; transition: all 0.14s ease;
+    }
+    .dock-clear-btn:hover { background: var(--surface-hover); color: var(--text); }
+    .dock-sep { width: 1px; height: 20px; background: var(--border-strong); flex-shrink: 0; }
+    .btn-danger-outline {
+      border: 1px solid rgba(196, 61, 61, 0.32); background: var(--danger-soft);
+      color: var(--danger); font-weight: 600;
+    }
+    .btn-danger-outline:hover:not(:disabled) {
+      border-color: var(--danger); background: var(--danger); color: #fff;
+    }
+    [data-theme="dark"] .btn-danger-outline { border-color: rgba(224, 102, 102, 0.38); }
+
+    /* 分段切换器 */
+    .segmented {
+      display: inline-flex; align-items: center; height: var(--ctrl-h); background: var(--surface-hover);
+      padding: 3px; border-radius: 10px; border: 1px solid var(--border);
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--text-2); font-size: 12px; font-weight: 600;
+      height: 100%; padding: 0 11px; border-radius: 7px; cursor: pointer; font-family: inherit;
+      transition: all 0.15s ease; white-space: nowrap;
+    }
+    [data-theme="dark"] .seg-btn { color: #cbd5e1; }
+    .seg-btn.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+    .seg-btn.active.perm { background: var(--danger-soft); color: var(--danger); }
+
+    /* 弹窗 */
+    .modal-bg {
+      position: fixed; inset: 0; background: var(--backdrop); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; z-index: 120; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 560px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; box-shadow: var(--shadow-lg); overflow: hidden; animation: viewIn 0.16s ease;
+    }
+    .modal-hd { padding: 18px 22px 12px; font-size: 16px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 9px; }
+    .modal-bd { padding: 0 22px 18px; max-height: 58vh; overflow-y: auto; font-size: 13px; color: var(--text-2); }
+    .alert-box { padding: 12px 14px; border-radius: 11px; margin-bottom: 12px; font-size: 13px; line-height: 1.55; }
+    .alert-box.safe { background: var(--primary-soft); color: var(--primary-text); border: 1px solid var(--primary-border); }
+    .alert-box.move { background: var(--wechat-soft); color: var(--wechat); border: 1px solid rgba(36, 122, 94, 0.24); }
+    .alert-box.danger { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(196, 61, 61, 0.24); font-weight: 500; }
+    .preview-ul { margin: 6px 0 0; padding-left: 18px; font-size: 12px; color: var(--text-3); word-break: break-all; }
+    .preview-ul li { margin-bottom: 4px; }
+    .modal-ft { padding: 12px 22px; background: var(--surface-2); border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+
+    .toast-box { position: fixed; bottom: 24px; right: 22px; z-index: 200; display: flex; flex-direction: column-reverse; gap: 8px; transition: bottom 0.22s ease; }
+    body.dock-open .toast-box { bottom: 86px; }
+    .toast {
+      padding: 10px 15px; border-radius: 9px; background: #1c1d21; color: #f4f4f5;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 13px; font-weight: 500; box-shadow: var(--shadow-lg); max-width: 360px; animation: viewIn 0.2s ease;
+    }
+    .toast.success { border-left: 3px solid #3f9c7c; }
+    .toast.error { border-left: 3px solid #d45b5b; }
+    .toast.warning { border-left: 3px solid #cc8e42; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 侧边栏 -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" style="background:transparent;border:none;padding:0;overflow:hidden;">
+          <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="60" height="60" rx="14" fill="#1c1d21" stroke="#444852" stroke-width="1.5"/>
+            <rect x="14" y="12" width="26" height="33" rx="4" fill="#808694"/>
+            <rect x="20" y="16" width="27" height="34" rx="4" fill="#f7f7f8" stroke="#1c1d21" stroke-width="2"/>
+            <rect x="26" y="24" width="15" height="3" rx="1.5" fill="#2c2e34"/>
+            <rect x="26" y="31" width="12" height="2.6" rx="1.3" fill="#a5aab4"/>
+            <rect x="26" y="37" width="8.5" height="2.6" rx="1.3" fill="#a5aab4"/>
+            <circle cx="46" cy="46" r="11.5" fill="#1c1d21"/>
+            <circle cx="46" cy="46" r="9" fill="#389e7e"/>
+            <path d="M42 46.2L44.8 49L50.2 43.4" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">轻清 · 文件清理</div>
+          <div class="brand-badge">本地多线程清理</div>
+        </div>
+      </div>
+
+      <div class="nav-label">工作台</div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>
+          </svg>
+          <span>空间概览</span>
+        </button>
+        <button class="nav-item" data-view="duplicates">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          <span>重复文件</span>
+          <span class="nav-pill warn" id="navDupCount">0</span>
+        </button>
+        <button class="nav-item" data-view="files">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/>
+          </svg>
+          <span>全部文件</span>
+          <span class="nav-pill" id="navAllCount">0</span>
+        </button>
+        <button class="nav-item" data-view="recycle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+          </svg>
+          <span>回收站</span>
+          <span class="nav-pill" id="navRecycleCount">0</span>
+        </button>
+        <button class="nav-item" data-view="dirs">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span>扫描目录</span>
+          <span class="nav-pill" id="navDirCount">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-disks">
+        <div class="disk-head">
+          <span>本地磁盘空间</span>
+          <button class="icon-btn" id="btnRefreshDisk" title="刷新磁盘空间">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+            </svg>
+          </button>
+        </div>
+        <div id="miniDiskList"></div>
+      </div>
+    </aside>
+
+    <!-- 主内容区 -->
+    <div class="main-area">
+      <header class="topbar">
+        <button class="back-btn" id="btnBack" title="返回上一页 (Alt+←)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+          <span id="btnBackText">返回</span>
+        </button>
+
+        <div class="topbar-title-wrap">
+          <h1 class="topbar-title" id="topbarTitle">空间概览</h1>
+          <span class="status-chip" id="statusChip"></span>
+        </div>
+
+        <div class="topbar-right">
+          <div class="search-box" id="searchBox">
+            <svg class="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="text" id="globalSearch" placeholder="搜索文件名或路径..." />
+            <button class="search-clear" id="btnSearchClear" title="清空搜索">×</button>
+          </div>
+
+          <button class="icon-btn" id="btnTheme" title="切换浅色 / 深色主题" style="width:34px;height:34px;border:1px solid var(--border);background:var(--surface-2);">
+            <svg id="themeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </button>
+
+          <div class="split-scan" id="splitScan">
+            <button class="split-main" id="btnStartScan">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              <span id="btnStartScanText">开始扫描</span>
+              <span class="split-tag" id="scanThresholdTag">≥100KB</span>
+            </button>
+            <button class="split-arrow" id="btnScanMenuToggle" title="选择扫描最小文件门槛">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+            <div class="split-menu" id="scanMenu">
+              <div class="split-menu-hd">扫描最小文件门槛</div>
+              <button class="c-opt selected" data-minsize="102400" data-tag="≥100KB">
+                <span>≥ 100 KB<span class="c-opt-sub">跳过海量碎缓存（推荐提速）</span></span>
+                <svg class="c-opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button class="c-opt" data-minsize="0" data-tag="全部">
+                <span>全部文件<span class="c-opt-sub">包含极小文件（耗时较长）</span></span>
+                <svg class="c-opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button class="c-opt" data-minsize="1048576" data-tag="≥1MB">
+                <span>≥ 1 MB<span class="c-opt-sub">快速定位中大型文件</span></span>
+                <svg class="c-opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+              <button class="c-opt" data-minsize="10485760" data-tag="≥10MB">
+                <span>≥ 10 MB<span class="c-opt-sub">仅清理超大占盘文件</span></span>
+                <svg class="c-opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="scan-strip" id="scanStrip">
+        <span id="scanLabel">正在准备扫描...</span>
+        <div class="scan-track"><div class="scan-fill" id="scanFill" style="width:12%;"></div></div>
+        <span id="scanPct" style="min-width:36px;text-align:right;font-variant-numeric:tabular-nums;"></span>
+        <button class="btn btn-sm" id="btnCancelScan">停止扫描</button>
+      </div>
+
+      <main class="content" id="contentScroll">
+        <!-- 视图 1: 空间概览 -->
+        <section class="view active" id="view-overview">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-icon blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/>
+                </svg>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-label">已扫描文件</div>
+                <div class="kpi-value" id="kpiFiles">0</div>
+                <div class="kpi-sub" id="kpiTotalSize">总占用 0 B</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon amber">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-label">重复文件可释放</div>
+                <div class="kpi-value" id="kpiReclaim">0 B</div>
+                <div class="kpi-sub" id="kpiDupGroups">0 组重复文件</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon red">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                </svg>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-label">当前已勾选</div>
+                <div class="kpi-value" id="kpiSelSize">0 B</div>
+                <div class="kpi-sub" id="kpiSelCount">0 个文件待处理</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+              </div>
+              <div class="kpi-body">
+                <div class="kpi-label">本次已释放/迁出</div>
+                <div class="kpi-value" id="kpiFreed">0 B</div>
+                <div class="kpi-sub" id="kpiFreedCount">已处理 0 个文件</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ov-grid">
+            <div class="card">
+              <div class="card-hd">
+                <div>
+                  <div class="card-title">来源空间占比</div>
+                  <div class="card-sub">悬停扇区或图例双向高亮，点击直达筛选</div>
+                </div>
+              </div>
+              <div class="donut-wrap" id="donutWrap"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-hd">
+                <div>
+                  <div class="card-title">文件类型空间排行</div>
+                  <div class="card-sub">点击任一类型条形直达筛选（支持返回）</div>
+                </div>
+              </div>
+              <div class="bar-chart" id="typeBarChart"></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:14px;">
+            <div class="card-hd">
+              <div>
+                <div class="card-title">重复多余空间对比</div>
+                <div class="card-sub" id="ratioDesc">扫描后自动计算可安全清理的重复文件比例</div>
+              </div>
+              <button class="btn btn-soft btn-sm" id="btnOverviewSmartClean">一键勾选全部多余副本</button>
+            </div>
+            <div class="ratio-body">
+              <div class="ratio-track">
+                <div class="ratio-fill-dup" id="ratioFillDup" style="width:0%;"></div>
+              </div>
+              <div class="ratio-meta" id="ratioMeta">
+                <span>等待扫描微信与浏览器下载目录…</span>
+                <span>总计 0 B</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd">
+              <div>
+                <div class="card-title">占用空间 Top 10 大文件</div>
+                <div class="card-sub">点击行即可勾选，轻松先清理或迁移最大文件</div>
+              </div>
+              <button class="btn btn-act" id="btnGoAllBySize" style="font-size:12.5px;color:var(--primary-text);">查看全部大文件 →</button>
+            </div>
+            <div class="top-list" id="topList"></div>
+          </div>
+        </section>
+
+        <!-- 视图 2: 重复文件 -->
+        <section class="view" id="view-duplicates">
+          <div class="toolbar">
+            <div class="toolbar-row">
+              <div class="segmented" id="dupSubMode">
+                <button class="seg-btn active" data-sub="exact">完全相同 (<span id="subCountExact">0</span>)</button>
+                <button class="seg-btn" data-sub="similar">同名副本系列 (<span id="subCountSimilar">0</span>)</button>
+              </div>
+              <div id="selDupMinSize"></div>
+              <div id="selDupSort"></div>
+            </div>
+            <div class="toolbar-row">
+              <button class="btn btn-soft btn-sm" id="btnKeepNewest">保留最新 1 份，勾选其余</button>
+              <button class="btn btn-soft btn-sm" id="btnKeepOldest">保留最早 1 份，勾选其余</button>
+              <button class="btn btn-sm" id="btnClearDupSel">取消当前模式勾选</button>
+              <span id="dupModeTip" style="font-size:12px;color:var(--text-3);margin-left:auto;"></span>
+            </div>
+          </div>
+          <div class="focus-banner" id="dupFocusBanner">
+            <span id="dupFocusText"></span>
+            <button class="btn btn-sm" id="btnClearDupFocus">清除定位，显示全部</button>
+          </div>
+          <div id="dupContainer"></div>
+          <div id="dupPager"></div>
+        </section>
+
+        <!-- 视图 3: 全部文件 -->
+        <section class="view" id="view-files">
+          <div class="toolbar">
+            <div class="toolbar-row">
+              <div id="selFilterSource"></div>
+              <div id="selFilterType"></div>
+              <div id="selFilterSize"></div>
+              <div id="selFilterAge"></div>
+              <label class="check-pill" id="pillOnlyDup">
+                <input type="checkbox" class="chk" id="filterOnlyDup" /> 仅看重复
+              </label>
+              <label class="check-pill" id="pillOnlySel">
+                <input type="checkbox" class="chk" id="filterOnlySelected" /> 仅看已勾选
+              </label>
+              <button class="btn btn-sm" id="btnResetFilters" style="margin-left:auto;height:var(--ctrl-h);">重置筛选</button>
+            </div>
+            <div class="toolbar-row">
+              <button class="btn btn-sm" id="btnSelPage">勾选当前页</button>
+              <button class="btn btn-sm" id="btnSelFiltered">勾选筛选全部</button>
+              <button class="btn btn-sm" id="btnSelClear">清空勾选</button>
+              <span id="filterHint" style="font-size:12px;color:var(--text-3);margin-left:4px;"></span>
+            </div>
+          </div>
+          <div id="allTableWrap"></div>
+          <div id="allPager"></div>
+        </section>
+
+        <!-- 视图 4: 回收站 -->
+        <section class="view" id="view-recycle">
+          <div class="recycle-hero">
+            <div class="recycle-hero-left">
+              <div class="recycle-hero-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                </svg>
+              </div>
+              <div>
+                <div class="recycle-hero-title" id="recycleHeroTitle">0 项 · 0 B</div>
+                <div class="recycle-hero-sub">直接读取 Windows 回收站，支持批量极速彻底删除、还原与一键清空</div>
+              </div>
+              <div class="drive-chips" id="recycleDriveChips"></div>
+            </div>
+            <div class="recycle-hero-actions">
+              <button class="btn" id="btnRefreshRecycle">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                </svg>
+                <span>刷新</span>
+              </button>
+              <button class="btn btn-danger" id="btnEmptyRecycle">一键清空回收站</button>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="toolbar-row">
+              <div id="selRecycleDrive"></div>
+              <div id="selRecycleType"></div>
+              <div id="selRecycleSort"></div>
+              <button class="btn btn-sm" id="btnRecycleSelPage" style="margin-left:auto;height:var(--ctrl-h);">勾选当前页</button>
+              <button class="btn btn-sm" id="btnRecycleSelFiltered" style="height:var(--ctrl-h);">勾选筛选全部</button>
+              <button class="btn btn-sm" id="btnRecycleSelClear" style="height:var(--ctrl-h);">清空勾选</button>
+            </div>
+            <div class="toolbar-row">
+              <span id="recycleFilterHint" style="font-size:12px;color:var(--text-3);"></span>
+            </div>
+          </div>
+          <div id="recycleTableWrap"></div>
+          <div id="recyclePager"></div>
+        </section>
+
+        <!-- 视图 5: 扫描目录 -->
+        <section class="view" id="view-dirs">
+          <div class="toolbar">
+            <div class="toolbar-row">
+              <span style="font-size:13px;color:var(--text-2);">已自动探测安全的接收文件与下载目录，<strong>不会触碰微信聊天记录数据库</strong>（db_storage / Backup）。</span>
+              <div style="margin-left:auto; display:flex; gap:8px;">
+                <button class="btn btn-sm" id="btnToggleDirs">全选 / 取消</button>
+                <button class="btn btn-soft btn-sm" id="btnAddFolder">+ 添加自定义文件夹</button>
+              </div>
+            </div>
+          </div>
+          <div class="dir-grid" id="dirGrid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- 底部悬浮动作条 -->
+  <div class="dock" id="actionDock">
+    <div class="dock-stat">已选 <strong id="dockCount">0</strong> 项 · <span id="dockSize">0 B</span></div>
+    <button class="dock-clear-btn" id="btnDockClear" title="取消当前全部勾选">× 取消选择</button>
+    <div class="dock-sep"></div>
+    <button class="btn btn-sm" id="btnDockMove">迁移到其他盘</button>
+    <button class="btn btn-primary btn-sm" id="btnDockRecycle">移入回收站</button>
+    <button class="btn btn-danger-outline btn-sm" id="btnDockPermDelete">彻底删除</button>
+  </div>
+
+  <!-- 底部悬浮动作条（回收站专属） -->
+  <div class="dock" id="recycleDock">
+    <div class="dock-stat">已选 <strong id="recycleDockCount">0</strong> 项 · <span id="recycleDockSize">0 B</span></div>
+    <button class="dock-clear-btn" id="btnRecycleDockClear" title="取消当前全部勾选">× 取消选择</button>
+    <div class="dock-sep"></div>
+    <button class="btn btn-move btn-sm" id="btnRecycleDockRestore">还原到原位置</button>
+    <button class="btn btn-danger btn-sm" id="btnRecycleDockDelete">彻底删除</button>
+  </div>
+
+  <!-- 回收站确认弹窗 -->
+  <div class="modal-bg" id="recycleConfirmModal">
+    <div class="modal">
+      <div class="modal-hd" id="recycleConfirmTitle">确认操作</div>
+      <div class="modal-bd" id="recycleConfirmBody"></div>
+      <div class="modal-ft">
+        <button class="btn" id="btnRecycleConfirmCancel">取消</button>
+        <button class="btn btn-danger" id="btnRecycleConfirmOk">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 确认删除弹窗 -->
+  <div class="modal-bg" id="confirmModal">
+    <div class="modal">
+      <div class="modal-hd" id="confirmTitle">确认删除文件</div>
+      <div class="modal-bd" id="confirmBody"></div>
+      <div class="modal-ft">
+        <button class="btn" id="btnConfirmCancel">取消</button>
+        <button class="btn btn-danger" id="btnConfirmOk">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 确认迁移弹窗 -->
+  <div class="modal-bg" id="moveModal">
+    <div class="modal">
+      <div class="modal-hd">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--wechat)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><polyline points="12 11 16 15 12 19"/><line x1="8" y1="15" x2="16" y2="15"/>
+        </svg>
+        <span>确认迁移到目标文件夹？</span>
+      </div>
+      <div class="modal-bd" id="moveBody"></div>
+      <div class="modal-ft">
+        <button class="btn" id="btnMoveCancel">取消</button>
+        <button class="btn btn-primary" id="btnMoveOk">确认迁移</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 结果弹窗 -->
+  <div class="modal-bg" id="resultModal">
+    <div class="modal">
+      <div class="modal-hd" id="resultTitle">操作完成</div>
+      <div class="modal-bd" id="resultBody"></div>
+      <div class="modal-ft">
+        <button class="btn btn-primary" id="btnResultOk">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-box" id="toastBox"></div>
+
+  <script>
+    const API_TOKEN = "__API_TOKEN__";
+
+    const ICON_EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const ICON_FOLDER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
+    const ICON_RESTORE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>';
+    const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
+    const ICON_CHEV = '<svg class="c-select-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+    const ICON_CHECK = '<svg class="c-opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+    const SOURCE_META = {
+      wechat: { label: "微信文件", color: "#2f8569" },
+      wechat_video: { label: "微信视频", color: "#c2843a" },
+      browser: { label: "浏览器下载", color: "#4672b4" },
+      custom: { label: "自定义目录", color: "#7b72a6" },
+    };
+
+    const TYPE_META = {
+      folder: { label: "文件夹", short: "DIR", color: "#7b72a6", soft: "rgba(123,114,166,0.13)" },
+      video: { label: "视频", short: "MP4", color: "#b35b6b", soft: "rgba(179,91,107,0.13)" },
+      document: { label: "文档", short: "DOC", color: "#4672b4", soft: "rgba(70,114,180,0.13)" },
+      archive: { label: "压缩包", short: "ZIP", color: "#be7a3e", soft: "rgba(190,122,62,0.13)" },
+      installer: { label: "安装包", short: "EXE", color: "#6b6e9e", soft: "rgba(107,110,158,0.13)" },
+      image: { label: "图片", short: "IMG", color: "#3f8791", soft: "rgba(63,135,145,0.13)" },
+      audio: { label: "音频", short: "MP3", color: "#3f8769", soft: "rgba(63,135,105,0.13)" },
+      other: { label: "其他", short: "FILE", color: "#767b84", soft: "rgba(118,123,132,0.13)" },
+    };
+
+    const VIEW_TITLES = {
+      overview: "空间概览",
+      duplicates: "重复文件",
+      files: "全部文件",
+      recycle: "回收站",
+      dirs: "扫描目录",
+    };
+
+    const DUP_PAGE_SIZE = 30;
+    const ALL_PAGE_SIZE = 100;
+    const RECYCLE_PAGE_SIZE = 100;
+
+    const state = {
+      view: "overview",
+      navHistory: [],
+      dirs: [],
+      diskInfo: [],
+      files: [],
+      filesById: new Map(),
+      duplicateGroups: [],
+      similarGroups: [],
+      dupSubMode: "exact",
+      focusDupGroupId: null,
+      scanMinSize: 102400,
+      isCacheView: false,
+      cachedAt: 0,
+      filters: {
+        source: "all",
+        type: "all",
+        minSize: "0",
+        age: "0",
+        dupMinSize: "0",
+        dupSort: "reclaimable_desc",
+      },
+      summary: { total_files: 0, total_size: 0, dup_group_count: 0, dup_file_count: 0, reclaimable_size: 0, similar_group_count: 0, elapsed_ms: 0, thread_count: 0, min_size: 102400, skipped_small_count: 0, skipped_small_size: 0, skipped_long_path_count: 0, skipped_long_path_size: 0 },
+      visualStats: { by_source: [], by_type: [], top_large_files: [], reclaimable_size: 0, total_size: 0, reclaimable_percent: 0 },
+      selectedIds: new Set(),
+      deleteMode: "recycle",
+      dupPage: 1,
+      allPage: 1,
+      allSortKey: "size",
+      allSortDir: "desc",
+      sessionFreedBytes: 0,
+      sessionFreedCount: 0,
+      scanning: false,
+      pollTimer: null,
+      searchKw: "",
+      searchTimer: null,
+      pendingMoveTarget: "",
+      recycleItems: [],
+      recycleById: new Map(),
+      recycleByDrive: {},
+      recycleTotalSize: 0,
+      recycleSummary: { count: 0, total_size: 0 },
+      recycleSelectedIds: new Set(),
+      recyclePage: 1,
+      recycleLoaded: false,
+      recycleLoading: false,
+      recycleEmptying: false,
+      recycleEmptyPollTimer: null,
+      recycleFilters: { drive: "all", type: "all", sort: "deleted_desc" },
+      pendingRecycleAction: null,
+    };
+
+    // ================= 自定义下拉组件管理器 =================
+    const customSelects = new Map();
+
+    function closeAllMenus() {
+      document.querySelectorAll(".c-select.open").forEach((el) => el.classList.remove("open"));
+      document.getElementById("splitScan").classList.remove("open");
+    }
+
+    function createCustomSelect(mountId, options, defaultValue, onChange, alignRight = false) {
+      const mount = document.getElementById(mountId);
+      const wrap = document.createElement("div");
+      wrap.className = "c-select";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "c-select-btn";
+      const lblSpan = document.createElement("span");
+      btn.appendChild(lblSpan);
+      btn.insertAdjacentHTML("beforeend", ICON_CHEV);
+
+      const menu = document.createElement("div");
+      menu.className = "c-select-menu" + (alignRight ? " align-right" : "");
+
+      const ctrl = {
+        value: defaultValue,
+        defaultValue,
+        setValue(val, silent = true) {
+          const matched = options.find((o) => String(o.value) === String(val)) || options[0];
+          this.value = String(matched.value);
+          lblSpan.textContent = matched.label;
+          wrap.classList.toggle("is-active", this.value !== String(this.defaultValue));
+          menu.querySelectorAll(".c-opt").forEach((optBtn) => {
+            optBtn.classList.toggle("selected", optBtn.dataset.val === this.value);
+          });
+          if (!silent && onChange) onChange(this.value);
+        },
+      };
+
+      options.forEach((opt) => {
+        const optBtn = document.createElement("button");
+        optBtn.type = "button";
+        optBtn.className = "c-opt";
+        optBtn.dataset.val = String(opt.value);
+        optBtn.innerHTML = `<span>${esc(opt.label)}</span>${ICON_CHECK}`;
+        optBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          ctrl.setValue(opt.value, false);
+          wrap.classList.remove("open");
+        });
+        menu.appendChild(optBtn);
+      });
+
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const wasOpen = wrap.classList.contains("open");
+        closeAllMenus();
+        if (!wasOpen) wrap.classList.add("open");
+      });
+
+      wrap.appendChild(btn);
+      wrap.appendChild(menu);
+      mount.innerHTML = "";
+      mount.appendChild(wrap);
+      ctrl.setValue(defaultValue, true);
+      customSelects.set(mountId, ctrl);
+      return ctrl;
+    }
+
+    function initCustomSelects() {
+      createCustomSelect("selFilterSource", [
+        { value: "all", label: "全部来源" },
+        { value: "wechat", label: "微信接收文件" },
+        { value: "wechat_video", label: "微信接收视频" },
+        { value: "wechat_all", label: "微信（全部）" },
+        { value: "browser", label: "浏览器下载" },
+        { value: "custom", label: "自定义目录" },
+      ], "all", (v) => { state.filters.source = v; state.allPage = 1; renderAllFiles(); });
+
+      createCustomSelect("selFilterType", [
+        { value: "all", label: "全部类型" },
+        { value: "video", label: "视频" },
+        { value: "document", label: "文档" },
+        { value: "archive", label: "压缩包" },
+        { value: "installer", label: "安装包" },
+        { value: "image", label: "图片" },
+        { value: "audio", label: "音频" },
+        { value: "other", label: "其他" },
+      ], "all", (v) => { state.filters.type = v; state.allPage = 1; renderAllFiles(); });
+
+      createCustomSelect("selFilterSize", [
+        { value: "0", label: "不限大小" },
+        { value: "10485760", label: "≥ 10 MB" },
+        { value: "52428800", label: "≥ 50 MB" },
+        { value: "104857600", label: "≥ 100 MB" },
+      ], "0", (v) => { state.filters.minSize = v; state.allPage = 1; renderAllFiles(); });
+
+      createCustomSelect("selFilterAge", [
+        { value: "0", label: "全部时间" },
+        { value: "90", label: "3 个月前" },
+        { value: "180", label: "半年前" },
+        { value: "365", label: "1 年前" },
+      ], "0", (v) => { state.filters.age = v; state.allPage = 1; renderAllFiles(); });
+
+      createCustomSelect("selDupMinSize", [
+        { value: "0", label: "不限大小" },
+        { value: "1048576", label: "≥ 1 MB" },
+        { value: "10485760", label: "≥ 10 MB" },
+        { value: "52428800", label: "≥ 50 MB" },
+      ], "0", (v) => { state.filters.dupMinSize = v; state.dupPage = 1; renderDuplicates(); });
+
+      createCustomSelect("selDupSort", [
+        { value: "reclaimable_desc", label: "可释放空间降序" },
+        { value: "count_desc", label: "副本份数降序" },
+        { value: "size_desc", label: "单文件/总大小降序" },
+      ], "reclaimable_desc", (v) => { state.filters.dupSort = v; state.dupPage = 1; renderDuplicates(); }, true);
+
+      createCustomSelect("selRecycleDrive", [
+        { value: "all", label: "全部盘符" },
+      ], "all", (v) => { state.recycleFilters.drive = v; state.recyclePage = 1; renderRecycleBin(); });
+
+      createCustomSelect("selRecycleType", [
+        { value: "all", label: "全部类型" },
+        { value: "folder", label: "文件夹" },
+        { value: "video", label: "视频" },
+        { value: "document", label: "文档" },
+        { value: "archive", label: "压缩包" },
+        { value: "installer", label: "安装包" },
+        { value: "image", label: "图片" },
+        { value: "audio", label: "音频" },
+        { value: "other", label: "其他" },
+      ], "all", (v) => { state.recycleFilters.type = v; state.recyclePage = 1; renderRecycleBin(); });
+
+      createCustomSelect("selRecycleSort", [
+        { value: "deleted_desc", label: "删除时间最新" },
+        { value: "size_desc", label: "大小从大到小" },
+        { value: "name_asc", label: "文件名 A-Z" },
+      ], "deleted_desc", (v) => { state.recycleFilters.sort = v; state.recyclePage = 1; renderRecycleBin(); }, true);
+    }
+
+    function rebuildRecycleDriveSelect() {
+      const drives = Object.keys(state.recycleByDrive || {}).sort();
+      const opts = [{ value: "all", label: "全部盘符" }];
+      drives.forEach((d) => opts.push({ value: d, label: `仅 ${d} 盘` }));
+      const cur = state.recycleFilters.drive;
+      const valid = opts.some((o) => o.value === cur) ? cur : "all";
+      state.recycleFilters.drive = valid;
+      createCustomSelect("selRecycleDrive", opts, "all", (v) => {
+        state.recycleFilters.drive = v;
+        state.recyclePage = 1;
+        renderRecycleBin();
+      }).setValue(valid, true);
+    }
+
+    // ================= 工具函数 =================
+    function esc(s) {
+      return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+    }
+
+    function fmtBytes(n) {
+      const v = Number(n) || 0;
+      if (v < 1024) return v + " B";
+      const u = ["KB","MB","GB","TB"];
+      let x = v / 1024, i = 0;
+      while (x >= 1024 && i < u.length - 1) { x /= 1024; i++; }
+      return x.toFixed(x >= 100 ? 0 : x >= 10 ? 1 : 2) + " " + u[i];
+    }
+
+    function fmtBadgeCount(n) {
+      const v = Number(n) || 0;
+      if (v >= 10000) return (v / 10000).toFixed(1) + "万";
+      return v.toLocaleString();
+    }
+
+    function fmtTime(ts) {
+      if (!ts) return "-";
+      const d = new Date(ts * 1000);
+      const p = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+
+    function fmtShortDir(dirPath) {
+      const p = String(dirPath || "");
+      const m4 = p.match(/xwechat_files\\[^\\]+\\msg\\(file|video)\\(.+)$/i);
+      if (m4) return `微信4.0 › ${m4[2].replace(/\\/g, " › ")}`;
+      const m3 = p.match(/WeChat Files\\[^\\]+\\FileStorage\\(File|Video)\\(.+)$/i);
+      if (m3) return `微信3.x › ${m3[2].replace(/\\/g, " › ")}`;
+      const mdl = p.match(/\\Downloads(\\.+)?$/i);
+      if (mdl) return mdl[1] ? `下载 › ${mdl[1].slice(1).replace(/\\/g, " › ")}` : "浏览器下载";
+      return p;
+    }
+
+    function toast(msg, type = "") {
+      const box = document.getElementById("toastBox");
+      const el = document.createElement("div");
+      el.className = "toast " + type;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), type === "error" ? 6000 : 3000);
+    }
+
+    async function api(url, opts = {}) {
+      const { timeoutMs = 30000, headers: optHeaders, ...rest } = opts;
+      const headers = Object.assign({}, optHeaders || {});
+      if ((rest.method || "GET").toUpperCase() === "POST") {
+        headers["Content-Type"] = "application/json";
+        headers["X-Cleaner-Token"] = API_TOKEN;
+      }
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, Object.assign({}, rest, { headers, signal: ctrl.signal }));
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `请求失败 (${res.status})`);
+        return data;
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          throw new Error("请求超时：后台响应过慢，请稍后重试");
+        }
+        if (err instanceof TypeError) {
+          throw new Error("无法连接本地后台服务（可能旧窗口已失效，请关闭窗口后重新打开软件）");
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("fc_theme", theme);
+      const icon = document.getElementById("themeIcon");
+      if (theme === "dark") {
+        icon.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+      } else {
+        icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+      }
+    }
+
+    // ================= 返回导航栈 =================
+    function captureSnapshot() {
+      return {
+        view: state.view,
+        label: VIEW_TITLES[state.view] || "上一页",
+        scrollTop: document.getElementById("contentScroll").scrollTop,
+        searchKw: state.searchKw,
+        dupSubMode: state.dupSubMode,
+        focusDupGroupId: state.focusDupGroupId,
+        dupPage: state.dupPage,
+        allPage: state.allPage,
+        filters: Object.assign({}, state.filters),
+        onlyDup: document.getElementById("filterOnlyDup").checked,
+        onlySel: document.getElementById("filterOnlySelected").checked,
+      };
+    }
+
+    function updateBackButton() {
+      const btn = document.getElementById("btnBack");
+      const txt = document.getElementById("btnBackText");
+      if (state.navHistory.length > 0) {
+        const top = state.navHistory[state.navHistory.length - 1];
+        txt.textContent = `返回 ${top.label}`;
+        btn.classList.add("show");
+      } else {
+        btn.classList.remove("show");
+      }
+    }
+
+    function navigateWithHistory(targetView) {
+      state.navHistory.push(captureSnapshot());
+      updateBackButton();
+      switchView(targetView, false);
+    }
+
+    function syncFilterPills() {
+      document.getElementById("pillOnlyDup").classList.toggle("is-active", document.getElementById("filterOnlyDup").checked);
+      document.getElementById("pillOnlySel").classList.toggle("is-active", document.getElementById("filterOnlySelected").checked);
+    }
+
+    function goBack() {
+      if (state.navHistory.length === 0) return;
+      const snap = state.navHistory.pop();
+      state.searchKw = snap.searchKw;
+      document.getElementById("globalSearch").value = snap.searchKw;
+      document.getElementById("searchBox").classList.toggle("has-val", !!snap.searchKw);
+      state.dupSubMode = snap.dupSubMode;
+      state.focusDupGroupId = snap.focusDupGroupId;
+      state.dupPage = snap.dupPage;
+      state.allPage = snap.allPage;
+      state.filters = Object.assign({}, snap.filters);
+      customSelects.get("selFilterSource").setValue(snap.filters.source, true);
+      customSelects.get("selFilterType").setValue(snap.filters.type, true);
+      customSelects.get("selFilterSize").setValue(snap.filters.minSize, true);
+      customSelects.get("selFilterAge").setValue(snap.filters.age, true);
+      customSelects.get("selDupMinSize").setValue(snap.filters.dupMinSize, true);
+      customSelects.get("selDupSort").setValue(snap.filters.dupSort, true);
+      document.getElementById("filterOnlyDup").checked = snap.onlyDup;
+      document.getElementById("filterOnlySelected").checked = snap.onlySel;
+      syncFilterPills();
+      updateDupSubButtons();
+      updateBackButton();
+      switchView(snap.view, false);
+      setTimeout(() => {
+        document.getElementById("contentScroll").scrollTop = snap.scrollTop || 0;
+      }, 0);
+    }
+
+    function switchView(name, clearHistory = false) {
+      closeAllMenus();
+      if (clearHistory) {
+        state.navHistory = [];
+        updateBackButton();
+      }
+      state.view = name;
+      document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.view === name));
+      document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + name));
+      document.getElementById("topbarTitle").textContent = VIEW_TITLES[name] || "空间概览";
+      document.getElementById("contentScroll").scrollTop = 0;
+      if (name === "overview") renderOverview();
+      if (name === "duplicates") renderDuplicates();
+      if (name === "files") renderAllFiles();
+      if (name === "recycle") {
+        renderRecycleBin();
+        loadRecycleBin(false);
+      }
+      if (name === "dirs") renderDirs();
+      updateKPIsAndBadges();
+    }
+
+    function updateDupSubButtons() {
+      document.querySelectorAll("#dupSubMode .seg-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.sub === state.dupSubMode);
+      });
+    }
+
+    // ================= 渲染函数 =================
+    function renderMiniDisks() {
+      const box = document.getElementById("miniDiskList");
+      box.innerHTML = state.diskInfo.map((d) => {
+        const freePct = d.total ? (d.free / d.total) * 100 : 0;
+        const cls = freePct < 10 ? "danger" : freePct < 15 ? "warn" : "";
+        return `
+          <div class="mini-disk">
+            <div class="mini-disk-top">
+              <span class="disk-name-wrap"><span class="status-dot ${cls}"></span>${esc(d.drive)} 盘</span>
+              <span style="color:${freePct < 15 ? 'var(--danger)' : 'var(--text-3)'};font-size:11px;">${freePct < 10 ? '偏紧预警' : d.used_percent + '%'}</span>
+            </div>
+            <div class="mini-disk-track"><div class="mini-disk-fill ${cls}" style="width:${Math.min(100, d.used_percent)}%"></div></div>
+            <div class="mini-disk-sub">
+              <span>可用 ${fmtBytes(d.free)}</span>
+              <span>共 ${fmtBytes(d.total)}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateKPIsAndBadges() {
+      const dupPill = document.getElementById("navDupCount");
+      dupPill.textContent = fmtBadgeCount(state.summary.dup_group_count);
+      dupPill.title = `${state.summary.dup_group_count.toLocaleString()} 组重复文件`;
+
+      const allPill = document.getElementById("navAllCount");
+      allPill.textContent = fmtBadgeCount(state.summary.total_files);
+      allPill.title = `${state.summary.total_files.toLocaleString()} 个文件`;
+
+      const enabledDirs = state.dirs.filter((d) => d.enabled).length;
+      document.getElementById("navDirCount").textContent = `${enabledDirs}/${state.dirs.length}`;
+
+      const rcCount = Number((state.recycleSummary && state.recycleSummary.count) || 0);
+      const rcPill = document.getElementById("navRecycleCount");
+      rcPill.textContent = fmtBadgeCount(rcCount);
+      rcPill.title = `${rcCount.toLocaleString()} 个回收站项目`;
+      rcPill.classList.toggle("warn", rcCount > 0);
+
+      document.getElementById("subCountExact").textContent = state.duplicateGroups.length.toLocaleString();
+      document.getElementById("subCountSimilar").textContent = state.similarGroups.length.toLocaleString();
+
+      document.getElementById("kpiFiles").textContent = state.summary.total_files.toLocaleString();
+      const skipped = Number(state.summary.skipped_small_count || 0);
+      const skippedLong = Number(state.summary.skipped_long_path_count || 0);
+      const kpiTotalEl = document.getElementById("kpiTotalSize");
+      if (skipped > 0 || skippedLong > 0) {
+        const parts = [`占用 ${fmtBytes(state.summary.total_size)}`];
+        if (skipped > 0) parts.push(`跳过 ${fmtBadgeCount(skipped)} 小文件`);
+        if (skippedLong > 0) parts.push(`跳过 ${skippedLong.toLocaleString()} 超长路径`);
+        kpiTotalEl.textContent = parts.join(" · ");
+        kpiTotalEl.title = `总占用 ${fmtBytes(state.summary.total_size)}` +
+          (skipped > 0 ? `；跳过 ${skipped.toLocaleString()} 个小文件（${fmtBytes(state.summary.skipped_small_size || 0)}）` : "") +
+          (skippedLong > 0 ? `；安全跳过 ${skippedLong.toLocaleString()} 个超长路径项（≥248/260字符，避免系统接口异常）` : "");
+      } else {
+        kpiTotalEl.textContent = `总占用 ${fmtBytes(state.summary.total_size)}`;
+        kpiTotalEl.title = "";
+      }
+      document.getElementById("kpiReclaim").textContent = fmtBytes(state.summary.reclaimable_size);
+      document.getElementById("kpiDupGroups").textContent = `${state.summary.dup_group_count.toLocaleString()} 组完全相同 · ${state.similarGroups.length.toLocaleString()} 同名系列`;
+
+      let selCount = 0, selSize = 0;
+      for (const id of state.selectedIds) {
+        const f = state.filesById.get(id);
+        if (f) { selCount++; selSize += f.size; }
+      }
+      document.getElementById("kpiSelSize").textContent = fmtBytes(selSize);
+      document.getElementById("kpiSelCount").textContent = `${selCount.toLocaleString()} 个文件待处理`;
+      document.getElementById("kpiFreed").textContent = fmtBytes(state.sessionFreedBytes);
+      document.getElementById("kpiFreedCount").textContent = `已处理 ${state.sessionFreedCount.toLocaleString()} 个文件`;
+
+      let rSelCount = 0, rSelSize = 0;
+      for (const rid of state.recycleSelectedIds) {
+        const rf = state.recycleById.get(rid);
+        if (rf) { rSelCount++; rSelSize += rf.size; }
+      }
+
+      const showFileDock = state.view !== "recycle" && selCount > 0;
+      const showRecycleDock = state.view === "recycle" && rSelCount > 0;
+      document.getElementById("actionDock").classList.toggle("show", showFileDock);
+      document.getElementById("recycleDock").classList.toggle("show", showRecycleDock);
+      document.body.classList.toggle("dock-open", showFileDock || showRecycleDock);
+      document.getElementById("dockCount").textContent = selCount.toLocaleString();
+      document.getElementById("dockSize").textContent = fmtBytes(selSize);
+      document.getElementById("recycleDockCount").textContent = rSelCount.toLocaleString();
+      document.getElementById("recycleDockSize").textContent = fmtBytes(rSelSize);
+
+      // 合并状态胶囊
+      const sChip = document.getElementById("statusChip");
+      if (state.summary.elapsed_ms > 0 || state.summary.total_files > 0) {
+        const sec = (state.summary.elapsed_ms / 1000).toFixed(2);
+        if (state.isCacheView && state.cachedAt > 0) {
+          const d = new Date(state.cachedAt * 1000);
+          const pad = (n) => String(n).padStart(2, "0");
+          sChip.textContent = `缓存 ${pad(d.getHours())}:${pad(d.getMinutes())} · ${sec}s`;
+          sChip.title = `当前展示上次扫描缓存，原耗时 ${sec} 秒（${state.summary.thread_count || 1} 线程）`;
+          sChip.className = "status-chip cache show";
+        } else {
+          sChip.textContent = `${sec}s · ${state.summary.thread_count || 1} 线程`;
+          sChip.title = `最近一次扫描耗时 ${sec} 秒，使用 ${state.summary.thread_count || 1} 线程并发校验`;
+          sChip.className = "status-chip show";
+        }
+      } else {
+        sChip.className = "status-chip";
+      }
+    }
+
+    function renderOverview() {
+      const donutWrap = document.getElementById("donutWrap");
+      const sources = state.visualStats.by_source || [];
+      const total = Number(state.visualStats.total_size || 0);
+      const r = 72, c = 2 * Math.PI * r;
+
+      if (!sources.length || total <= 0) {
+        donutWrap.innerHTML = `
+          <div class="donut-svg-box">
+            <svg class="donut-svg" viewBox="0 0 200 200">
+              <circle cx="100" cy="100" r="${r}" fill="none" stroke="var(--surface-hover)" stroke-width="28"></circle>
+            </svg>
+            <div class="donut-center">
+              <div class="donut-center-val">0 B</div>
+              <div class="donut-center-lbl">等待扫描</div>
+            </div>
+          </div>
+          <div style="color:var(--text-3);font-size:13px;line-height:1.75;">
+            点击右上角「<strong style="color:var(--text);">开始扫描</strong>」按钮<br/>
+            默认跳过小于 100 KB 的碎缓存，极速定位占盘大文件。
+          </div>
+        `;
+      } else {
+        const gap = sources.length > 1 ? 3 : 0;
+        let offset = 0;
+        const arcs = sources.map((item) => {
+          const frac = item.size / total;
+          const rawDash = frac * c;
+          const dash = Math.max(sources.length > 1 ? 2 : 0, rawDash - gap);
+          const color = (SOURCE_META[item.key] || SOURCE_META.custom).color;
+          const svg = `<circle class="donut-arc" cx="100" cy="100" r="${r}" stroke="${color}" stroke-dasharray="${dash} ${c}" stroke-dashoffset="${-offset}" transform="rotate(-90 100 100)" data-src="${esc(item.key)}" data-lbl="${esc(item.label)}" data-sz="${fmtBytes(item.size)}" data-pct="${item.percent}"></circle>`;
+          offset += rawDash;
+          return svg;
+        }).join("");
+
+        const legend = sources.map((item) => {
+          const color = (SOURCE_META[item.key] || SOURCE_META.custom).color;
+          return `
+            <div class="legend-item" data-jump-src="${esc(item.key)}">
+              <span class="legend-dot" style="background:${color};"></span>
+              <div class="legend-meta">
+                <div class="legend-name">${esc(item.label)}</div>
+                <div class="legend-sub">${item.count.toLocaleString()} 个文件</div>
+              </div>
+              <div class="legend-val">
+                ${fmtBytes(item.size)}
+                <div class="legend-pct">${item.percent}%</div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        donutWrap.innerHTML = `
+          <div class="donut-svg-box">
+            <svg class="donut-svg" viewBox="0 0 200 200">${arcs}</svg>
+            <div class="donut-center">
+              <div class="donut-center-val" id="donutCenterVal">${fmtBytes(total)}</div>
+              <div class="donut-center-lbl" id="donutCenterLbl">总占用空间</div>
+            </div>
+          </div>
+          <div class="legend-list">${legend}</div>
+        `;
+        const cVal = document.getElementById("donutCenterVal");
+        const cLbl = document.getElementById("donutCenterLbl");
+        const highlightSrc = (srcKey) => {
+          donutWrap.querySelectorAll(".donut-arc").forEach((a) => {
+            const match = a.dataset.src === srcKey;
+            a.classList.toggle("hi", !!srcKey && match);
+            a.classList.toggle("dim", !!srcKey && !match);
+            if (match) {
+              cVal.textContent = a.dataset.sz;
+              cLbl.textContent = `${a.dataset.lbl} (${a.dataset.pct}%)`;
+            }
+          });
+          donutWrap.querySelectorAll(".legend-item").forEach((li) => {
+            li.classList.toggle("hi", !!srcKey && li.dataset.jumpSrc === srcKey);
+          });
+          if (!srcKey) {
+            cVal.textContent = fmtBytes(total);
+            cLbl.textContent = "总占用空间";
+          }
+        };
+        donutWrap.querySelectorAll(".donut-arc").forEach((arc) => {
+          arc.addEventListener("mouseenter", () => highlightSrc(arc.dataset.src));
+          arc.addEventListener("mouseleave", () => highlightSrc(null));
+          arc.addEventListener("click", () => jumpFilterSource(arc.dataset.src));
+        });
+        donutWrap.querySelectorAll(".legend-item").forEach((el) => {
+          el.addEventListener("mouseenter", () => highlightSrc(el.dataset.jumpSrc));
+          el.addEventListener("mouseleave", () => highlightSrc(null));
+          el.addEventListener("click", () => jumpFilterSource(el.dataset.jumpSrc));
+        });
+      }
+
+      const barBox = document.getElementById("typeBarChart");
+      const types = state.visualStats.by_type || [];
+      if (!types.length) {
+        barBox.innerHTML = `<div style="padding:46px 0;text-align:center;color:var(--text-3);font-size:13px;">扫描完成后展示各类型文件占比</div>`;
+      } else {
+        const maxSz = Math.max(...types.map((t) => t.size), 1);
+        barBox.innerHTML = types.map((t) => {
+          const meta = TYPE_META[t.key] || TYPE_META.other;
+          const pctW = Math.max(t.size > 0 ? 3 : 0, (t.size / maxSz) * 100);
+          return `
+            <div class="bar-row" data-jump-type="${esc(t.key)}" title="点击查看全部 ${esc(t.label)} 文件">
+              <div class="bar-name">${esc(t.label)}</div>
+              <div class="bar-track"><div class="bar-fill" style="width:${pctW}%;background:${meta.color};"></div></div>
+              <div class="bar-stat">${t.count} 项 · <strong>${fmtBytes(t.size)}</strong> (${t.percent}%)</div>
+            </div>
+          `;
+        }).join("");
+        barBox.querySelectorAll("[data-jump-type]").forEach((el) => {
+          el.addEventListener("click", () => jumpFilterType(el.dataset.jumpType));
+        });
+      }
+
+      const reclaim = Number(state.visualStats.reclaimable_size || 0);
+      const pct = Number(state.visualStats.reclaimable_percent || 0);
+      document.getElementById("ratioFillDup").style.width = total > 0 && reclaim > 0 ? Math.max(2, pct) + "%" : "0%";
+      const rDesc = document.getElementById("ratioDesc");
+      const rMeta = document.getElementById("ratioMeta");
+      document.getElementById("btnOverviewSmartClean").disabled = state.duplicateGroups.length === 0;
+      if (total <= 0) {
+        rDesc.textContent = "扫描后自动计算可安全清理的重复文件比例";
+        rMeta.innerHTML = `<span>等待扫描微信与浏览器下载目录…</span><span>总计 0 B</span>`;
+      } else if (reclaim > 0) {
+        rDesc.textContent = `发现 ${state.summary.dup_group_count.toLocaleString()} 组内容完全一致的重复文件`;
+        rMeta.innerHTML = `<span>多余副本占用 <strong style="color:var(--amber-text);">${fmtBytes(reclaim)}</strong>（占总空间 ${pct}%）</span><span>总计 ${fmtBytes(total)}</span>`;
+      } else {
+        rDesc.textContent = "太棒了！当前扫描目录没有发现完全重复的文件";
+        rMeta.innerHTML = `<span style="color:var(--wechat);font-weight:600;">无重复文件浪费</span><span>总计 ${fmtBytes(total)}</span>`;
+      }
+
+      const topList = document.getElementById("topList");
+      const tops = state.visualStats.top_large_files || [];
+      if (!tops.length) {
+        topList.innerHTML = `<div style="padding:28px 0;text-align:center;color:var(--text-3);font-size:13px;">暂无扫描数据</div>`;
+      } else {
+        const maxTop = Math.max(...tops.map((t) => t.size), 1);
+        topList.innerHTML = tops.map((t, idx) => {
+          const full = state.filesById.get(t.id);
+          const ft = full ? full.file_type : "other";
+          const tm = TYPE_META[ft] || TYPE_META.other;
+          const checked = state.selectedIds.has(t.id);
+          const sm = SOURCE_META[t.category] || SOURCE_META.custom;
+          const w = Math.max(4, (t.size / maxTop) * 100);
+          const rCls = idx === 0 ? "r1" : idx === 1 ? "r2" : idx === 2 ? "r3" : "";
+          return `
+            <div class="top-item ${checked ? "selected" : ""}" data-row-fid="${t.id}">
+              <input type="checkbox" class="chk" data-fid="${t.id}" ${checked ? "checked" : ""} />
+              <span class="rank-num ${rCls}">${idx + 1}</span>
+              <div class="type-badge" style="background:${tm.soft};color:${tm.color};border:1px solid color-mix(in srgb, ${tm.color} 22%, transparent);">${tm.short}</div>
+              <div class="top-info">
+                <div class="top-name" title="${esc(t.path)}">
+                  <span class="top-name-txt">${esc(t.name)}</span>
+                  ${t.dup_count > 1 && full && full.dup_group_id ? `<button class="chip chip-dup-btn" data-jump-dup="${esc(full.dup_group_id)}" title="点击查看该组全部重复文件">重复×${t.dup_count}</button>` : ""}
+                </div>
+                <div class="top-bar-wrap">
+                  <span class="chip chip-${esc(t.category)}">${sm.label}</span>
+                  <div class="micro-track"><div class="micro-fill" style="width:${w}%;background:${tm.color};"></div></div>
+                </div>
+              </div>
+              <div class="top-size">${fmtBytes(t.size)}</div>
+              <div class="row-actions">
+                <button class="btn-act" data-act="open" data-path="${esc(t.path)}" title="预览文件">${ICON_EYE}<span>预览</span></button>
+                <button class="btn-act" data-act="reveal" data-path="${esc(t.path)}" title="在文件夹中定位">${ICON_FOLDER}<span>定位</span></button>
+              </div>
+            </div>
+          `;
+        }).join("");
+        bindItemEvents(topList);
+      }
+    }
+
+    function jumpFilterSource(srcKey) {
+      navigateWithHistory("files");
+      state.filters.source = srcKey;
+      state.filters.type = "all";
+      customSelects.get("selFilterSource").setValue(srcKey, true);
+      customSelects.get("selFilterType").setValue("all", true);
+      document.getElementById("filterOnlyDup").checked = false;
+      document.getElementById("filterOnlySelected").checked = false;
+      syncFilterPills();
+      state.allPage = 1;
+      renderAllFiles();
+    }
+
+    function jumpFilterType(typeKey) {
+      navigateWithHistory("files");
+      state.filters.type = typeKey;
+      state.filters.source = "all";
+      customSelects.get("selFilterType").setValue(typeKey, true);
+      customSelects.get("selFilterSource").setValue("all", true);
+      document.getElementById("filterOnlyDup").checked = false;
+      document.getElementById("filterOnlySelected").checked = false;
+      syncFilterPills();
+      state.allPage = 1;
+      renderAllFiles();
+    }
+
+    function jumpToDupGroup(groupId) {
+      if (!groupId) return;
+      navigateWithHistory("duplicates");
+      state.dupSubMode = "exact";
+      state.focusDupGroupId = groupId;
+      state.dupPage = 1;
+      updateDupSubButtons();
+      renderDuplicates();
+    }
+
+    function getFilteredDupList() {
+      const kw = state.searchKw.trim().toLowerCase();
+      const minSz = Number(state.filters.dupMinSize) || 0;
+      const sort = state.filters.dupSort;
+      const isSimilar = state.dupSubMode === "similar";
+      let list = (isSimilar ? state.similarGroups : state.duplicateGroups).slice();
+
+      if (!isSimilar && state.focusDupGroupId) {
+        return list.filter((g) => g.group_id === state.focusDupGroupId);
+      }
+
+      if (minSz > 0) {
+        list = list.filter((g) => {
+          if (!isSimilar) return g.size >= minSz;
+          return g.file_ids.some((fid) => {
+            const f = state.filesById.get(fid);
+            return f && f.size >= minSz;
+          });
+        });
+      }
+
+      if (kw) {
+        list = list.filter((g) => {
+          const title = (isSimilar ? g.base_name : g.display_name).toLowerCase();
+          if (title.includes(kw)) return true;
+          return g.file_ids.some((fid) => {
+            const f = state.filesById.get(fid);
+            return f && (f.name.toLowerCase().includes(kw) || f.path.toLowerCase().includes(kw));
+          });
+        });
+      }
+
+      if (sort === "count_desc") {
+        list.sort((a, b) => b.count - a.count || b.reclaimable_size - a.reclaimable_size);
+      } else if (sort === "size_desc") {
+        list.sort((a, b) => (isSimilar ? (b.total_size - a.total_size) : (b.size - a.size)) || b.count - a.count);
+      } else {
+        list.sort((a, b) => b.reclaimable_size - a.reclaimable_size || b.count - a.count);
+      }
+      return list;
+    }
+
+    function renderDuplicates() {
+      const box = document.getElementById("dupContainer");
+      const pager = document.getElementById("dupPager");
+      const focusBanner = document.getElementById("dupFocusBanner");
+      const isSimilar = state.dupSubMode === "similar";
+
+      document.getElementById("dupModeTip").textContent = isSimilar
+        ? "按主文件名聚合同名历史版本，内容可能略有不同，清理前建议确认。"
+        : "按 SHA-256 精确对比，组内文件内容 100% 完全相同。";
+
+      if (!isSimilar && state.focusDupGroupId) {
+        const fg = state.duplicateGroups.find((g) => g.group_id === state.focusDupGroupId);
+        focusBanner.classList.add("show");
+        document.getElementById("dupFocusText").textContent = fg
+          ? `当前正在定位查看：${fg.display_name}（共 ${fg.count} 份完全相同）`
+          : `当前正在定位查看指定重复组`;
+      } else {
+        focusBanner.classList.remove("show");
+      }
+
+      if (!state.files.length) {
+        box.innerHTML = `<div class="empty"><div class="empty-title">尚未扫描文件</div>点击右上角「开始扫描」自动查找重复文件与同名副本系列。</div>`;
+        pager.innerHTML = "";
+        return;
+      }
+
+      const filtered = getFilteredDupList();
+      if (!filtered.length) {
+        box.innerHTML = `<div class="empty"><div class="empty-title">${isSimilar ? "没有符合条件的同名副本系列" : "没有符合条件的完全重复分组"}</div>请调低单文件大小门槛或清空搜索关键词。</div>`;
+        pager.innerHTML = "";
+        return;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / DUP_PAGE_SIZE));
+      if (state.dupPage > totalPages) state.dupPage = totalPages;
+      const start = (state.dupPage - 1) * DUP_PAGE_SIZE;
+      const items = filtered.slice(start, start + DUP_PAGE_SIZE);
+
+      box.innerHTML = `<div class="dup-list">${items.map((g) => {
+        const members = g.file_ids.map((id) => state.filesById.get(id)).filter(Boolean);
+        const selIn = members.filter((m) => state.selectedIds.has(m.id)).length;
+        const allSel = selIn === members.length && members.length > 0;
+        const tm = TYPE_META[g.file_type] || TYPE_META.other;
+        const title = isSimilar ? g.base_name : g.display_name;
+        const metaLeft = isSimilar ? `共占 ${fmtBytes(g.total_size)}` : `单份 ${fmtBytes(g.size)}`;
+        const metaRight = isSimilar ? `留最新可省 ${fmtBytes(g.reclaimable_size)}` : `可释放 ${fmtBytes(g.reclaimable_size)}`;
+        return `
+          <div class="dup-card ${allSel ? "warn-all" : ""}">
+            <div class="dup-card-hd">
+              <div class="dup-title-box">
+                <span class="type-badge" style="width:28px;height:28px;border-radius:7px;font-size:9px;background:${tm.soft};color:${tm.color};border:1px solid color-mix(in srgb, ${tm.color} 22%, transparent);">${tm.short}</span>
+                <span class="dup-name" title="${esc(title)}">${esc(title)}</span>
+                <span class="chip chip-dup">${g.count} ${isSimilar ? "个版本" : "份"}</span>
+                ${allSel ? '<span class="chip chip-danger">注意：该组将全部移出！</span>' : ""}
+              </div>
+              <div class="dup-meta">
+                <span>${metaLeft}</span>
+                <span class="dup-reclaim">${metaRight}</span>
+                <button class="btn btn-soft btn-sm" style="height:26px;padding:0 9px;font-size:11.5px;" data-keep-one-gid="${esc(g.group_id)}">只留最新</button>
+              </div>
+            </div>
+            <div>
+              ${members.map((m, mIdx) => {
+                const checked = state.selectedIds.has(m.id);
+                const sm = SOURCE_META[m.category] || SOURCE_META.custom;
+                return `
+                  <div class="dup-row ${checked ? "selected" : ""}" data-row-fid="${m.id}">
+                    <input type="checkbox" class="chk" data-fid="${m.id}" ${checked ? "checked" : ""} />
+                    <div class="dup-row-main">
+                      <div class="dup-row-name">
+                        <span class="chip chip-${esc(m.category)}">${sm.label}</span>
+                        <span>${esc(m.name)}</span>
+                        ${mIdx === 0 ? '<span class="chip chip-newest">最新</span>' : ""}
+                        ${m.copy_like ? '<span class="chip chip-copy">副本命名</span>' : ""}
+                      </div>
+                      <div class="dup-row-path" title="${esc(m.path)}">${esc(m.path)}</div>
+                    </div>
+                    ${isSimilar ? `<div class="dup-row-size">${fmtBytes(m.size)}</div>` : ""}
+                    <div class="dup-row-time">${fmtTime(m.mtime)}</div>
+                    <div class="row-actions">
+                      <button class="btn-act" data-act="open" data-path="${esc(m.path)}" title="预览">${ICON_EYE}<span>预览</span></button>
+                      <button class="btn-act" data-act="reveal" data-path="${esc(m.path)}" title="定位">${ICON_FOLDER}<span>定位</span></button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("")}</div>`;
+
+      box.querySelectorAll("button[data-keep-one-gid]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const gid = btn.dataset.keepOneGid;
+          const pool = isSimilar ? state.similarGroups : state.duplicateGroups;
+          const grp = pool.find((x) => x.group_id === gid);
+          if (!grp) return;
+          const members = grp.file_ids.map((id) => state.filesById.get(id)).filter(Boolean);
+          members.sort((a, b) => b.mtime - a.mtime);
+          members.forEach((m, i) => {
+            if (i === 0) state.selectedIds.delete(m.id);
+            else state.selectedIds.add(m.id);
+          });
+          updateKPIsAndBadges();
+          renderDuplicates();
+        });
+      });
+
+      bindItemEvents(box);
+      renderPager(pager, filtered.length, state.dupPage, totalPages, (p) => {
+        state.dupPage = p;
+        renderDuplicates();
+        document.getElementById("contentScroll").scrollTop = 0;
+      });
+    }
+
+    function getFilteredAll() {
+      const src = state.filters.source;
+      const typ = state.filters.type;
+      const minSz = Number(state.filters.minSize) || 0;
+      const ageDays = Number(state.filters.age) || 0;
+      const onlyDup = document.getElementById("filterOnlyDup").checked;
+      const onlySel = document.getElementById("filterOnlySelected").checked;
+      const kw = state.searchKw.trim().toLowerCase();
+      const nowSec = Date.now() / 1000;
+      const cutoff = ageDays > 0 ? (nowSec - ageDays * 86400) : 0;
+
+      let list = state.files.filter((f) => {
+        if (src === "wechat_all" && f.category !== "wechat" && f.category !== "wechat_video") return false;
+        if (src !== "all" && src !== "wechat_all" && f.category !== src) return false;
+        if (typ !== "all" && f.file_type !== typ) return false;
+        if (minSz > 0 && f.size < minSz) return false;
+        if (cutoff > 0 && f.mtime > cutoff) return false;
+        if (onlyDup && !f.dup_group_id) return false;
+        if (onlySel && !state.selectedIds.has(f.id)) return false;
+        if (kw && !f.name.toLowerCase().includes(kw) && !f.path.toLowerCase().includes(kw)) return false;
+        return true;
+      });
+
+      const dir = state.allSortDir === "asc" ? 1 : -1;
+      list.sort((a, b) => {
+        if (state.allSortKey === "name") return a.name.localeCompare(b.name, "zh-CN") * dir;
+        if (state.allSortKey === "mtime") return (a.mtime - b.mtime) * dir;
+        return ((a.size - b.size) || (a.mtime - b.mtime)) * dir;
+      });
+      return list;
+    }
+
+    function hasActiveFilters() {
+      return state.filters.source !== "all" ||
+        state.filters.type !== "all" ||
+        state.filters.minSize !== "0" ||
+        state.filters.age !== "0" ||
+        document.getElementById("filterOnlyDup").checked ||
+        document.getElementById("filterOnlySelected").checked ||
+        state.searchKw.trim() !== "";
+    }
+
+    function sortArrow(key) {
+      if (state.allSortKey !== key) return " ↕";
+      return state.allSortDir === "asc" ? " ↑" : " ↓";
+    }
+
+    function renderAllFiles() {
+      const wrap = document.getElementById("allTableWrap");
+      const pager = document.getElementById("allPager");
+      const hint = document.getElementById("filterHint");
+      document.getElementById("btnResetFilters").classList.toggle("btn-soft", hasActiveFilters());
+      syncFilterPills();
+
+      if (!state.files.length) {
+        wrap.innerHTML = `<div class="empty"><div class="empty-title">尚未扫描文件</div>点击右上角「开始扫描」后，此处将列出全部可管理文件。</div>`;
+        pager.innerHTML = "";
+        hint.textContent = "";
+        return;
+      }
+
+      const filtered = getFilteredAll();
+      const fSize = filtered.reduce((a, b) => a + b.size, 0);
+      hint.textContent = `当前筛选 ${filtered.length.toLocaleString()} 个文件（${fmtBytes(fSize)}）`;
+
+      if (!filtered.length) {
+        wrap.innerHTML = `<div class="empty"><div class="empty-title">没有符合条件的文件</div>请点击「重置筛选」或清空搜索关键词。</div>`;
+        pager.innerHTML = "";
+        return;
+      }
+
+      const maxSz = Math.max(...filtered.slice(0, 500).map((f) => f.size), 1);
+      const totalPages = Math.max(1, Math.ceil(filtered.length / ALL_PAGE_SIZE));
+      if (state.allPage > totalPages) state.allPage = totalPages;
+      const start = (state.allPage - 1) * ALL_PAGE_SIZE;
+      const items = filtered.slice(start, start + ALL_PAGE_SIZE);
+      const allPageChecked = items.length > 0 && items.every((f) => state.selectedIds.has(f.id));
+
+      wrap.innerHTML = `
+        <div class="table-card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="col-chk"><input type="checkbox" class="chk" id="chkAllPage" ${allPageChecked ? "checked" : ""} title="全选/取消本页" /></th>
+                  <th class="col-name sortable ${state.allSortKey === 'name' ? 'active' : ''}" data-sort="name">文件名${sortArrow("name")}</th>
+                  <th class="col-src">来源</th>
+                  <th class="col-type">类型</th>
+                  <th class="col-size sortable ${state.allSortKey === 'size' ? 'active' : ''}" data-sort="size">大小${sortArrow("size")}</th>
+                  <th class="col-time sortable ${state.allSortKey === 'mtime' ? 'active' : ''}" data-sort="mtime">修改时间${sortArrow("mtime")}</th>
+                  <th class="col-dir">所在位置</th>
+                  <th class="col-act">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${items.map((f) => {
+                  const checked = state.selectedIds.has(f.id);
+                  const sm = SOURCE_META[f.category] || SOURCE_META.custom;
+                  const tm = TYPE_META[f.file_type] || TYPE_META.other;
+                  const pct = Math.max(3, Math.min(100, (f.size / maxSz) * 100));
+                  return `
+                    <tr class="${checked ? "selected" : ""}" data-row-fid="${f.id}">
+                      <td class="col-chk"><input type="checkbox" class="chk" data-fid="${f.id}" ${checked ? "checked" : ""} /></td>
+                      <td class="col-name">
+                        <div class="name-cell-inner">
+                          <span class="type-dot-badge" style="background:${tm.soft};color:${tm.color};border:1px solid color-mix(in srgb, ${tm.color} 22%, transparent);">${tm.short}</span>
+                          <div class="name-text-wrap">
+                            <span class="name-main" title="${esc(f.path)}">${esc(f.name)}</span>
+                            ${f.dup_group_id ? `<button class="chip chip-dup-btn" data-jump-dup="${esc(f.dup_group_id)}" title="点击查看该组全部重复文件">重复×${f.dup_count}</button>` : ""}
+                            ${f.copy_like ? `<span class="chip chip-copy">副本</span>` : ""}
+                          </div>
+                        </div>
+                      </td>
+                      <td class="col-src"><span class="chip chip-${esc(f.category)}">${sm.label}</span></td>
+                      <td class="col-type" style="color:var(--text-2);">${tm.label}</td>
+                      <td class="col-size td-size">
+                        ${fmtBytes(f.size)}
+                        <div class="micro-track" style="width:68px;margin-top:3px;"><div class="micro-fill" style="width:${pct}%;background:${tm.color};"></div></div>
+                      </td>
+                      <td class="col-time td-time">${fmtTime(f.mtime)}</td>
+                      <td class="col-dir td-dir" title="${esc(f.dir)}">${esc(fmtShortDir(f.dir))}</td>
+                      <td class="col-act">
+                        <div class="row-actions">
+                          <button class="btn-act" data-act="open" data-path="${esc(f.path)}" title="预览文件">${ICON_EYE}<span>预览</span></button>
+                          <button class="btn-act" data-act="reveal" data-path="${esc(f.path)}" title="定位文件夹">${ICON_FOLDER}<span>定位</span></button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      const chkHead = document.getElementById("chkAllPage");
+      if (chkHead) {
+        chkHead.addEventListener("change", (e) => {
+          items.forEach((f) => {
+            if (e.target.checked) state.selectedIds.add(f.id);
+            else state.selectedIds.delete(f.id);
+          });
+          updateKPIsAndBadges();
+          renderAllFiles();
+        });
+      }
+
+      wrap.querySelectorAll("th.sortable").forEach((th) => {
+        th.addEventListener("click", () => {
+          const key = th.dataset.sort;
+          if (state.allSortKey === key) state.allSortDir = state.allSortDir === "desc" ? "asc" : "desc";
+          else { state.allSortKey = key; state.allSortDir = key === "name" ? "asc" : "desc"; }
+          state.allPage = 1;
+          renderAllFiles();
+        });
+      });
+
+      bindItemEvents(wrap);
+      renderPager(pager, filtered.length, state.allPage, totalPages, (p) => {
+        state.allPage = p;
+        renderAllFiles();
+        document.getElementById("contentScroll").scrollTop = 0;
+      });
+    }
+
+    function renderPager(el, total, cur, totalPages, onGo) {
+      if (totalPages <= 1) { el.innerHTML = ""; return; }
+      el.innerHTML = `
+        <div class="pager">
+          <span>共 ${total.toLocaleString()} 项 · 第 ${cur} / ${totalPages} 页</span>
+          <div class="pager-btns">
+            <button class="btn btn-sm" data-p="1" ${cur<=1?"disabled":""}>首页</button>
+            <button class="btn btn-sm" data-p="${cur-1}" ${cur<=1?"disabled":""}>上一页</button>
+            <button class="btn btn-sm" data-p="${cur+1}" ${cur>=totalPages?"disabled":""}>下一页</button>
+            <button class="btn btn-sm" data-p="${totalPages}" ${cur>=totalPages?"disabled":""}>末页</button>
+          </div>
+        </div>
+      `;
+      el.querySelectorAll("button[data-p]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const p = Number(b.dataset.p);
+          if (p >= 1 && p <= totalPages && p !== cur) onGo(p);
+        });
+      });
+    }
+
+    function renderDirs() {
+      const grid = document.getElementById("dirGrid");
+      if (!state.dirs.length) {
+        grid.innerHTML = `<div class="empty" style="grid-column:1/-1;"><div class="empty-title">未探测到默认目录</div>请点击上方「+ 添加自定义文件夹」。</div>`;
+        return;
+      }
+      grid.innerHTML = state.dirs.map((d, idx) => {
+        const sm = SOURCE_META[d.category] || SOURCE_META.custom;
+        return `
+          <div class="dir-card ${d.enabled ? "enabled" : ""}">
+            <div class="dir-card-info">
+              <span class="chip chip-${esc(d.category)}">${sm.label}</span>
+              <div class="dir-card-title">${esc(d.label)}</div>
+              <div class="dir-card-path" title="${esc(d.path)}">${esc(d.path)}</div>
+              ${d.note ? `<div class="dir-card-note">${esc(d.note)}</div>` : ""}
+            </div>
+            <label class="switch">
+              <input type="checkbox" data-dir-idx="${idx}" ${d.enabled ? "checked" : ""} />
+              <span class="slider"></span>
+            </label>
+          </div>
+        `;
+      }).join("");
+      grid.querySelectorAll("input[data-dir-idx]").forEach((cb) => {
+        cb.addEventListener("change", (e) => {
+          state.dirs[Number(e.target.dataset.dirIdx)].enabled = e.target.checked;
+          updateKPIsAndBadges();
+          renderDirs();
+        });
+      });
+    }
+
+    function toggleFileSelection(fid) {
+      if (state.selectedIds.has(fid)) state.selectedIds.delete(fid);
+      else state.selectedIds.add(fid);
+      updateKPIsAndBadges();
+      if (state.view === "overview") renderOverview();
+      if (state.view === "duplicates") renderDuplicates();
+      if (state.view === "files") renderAllFiles();
+    }
+
+    function bindItemEvents(container) {
+      container.querySelectorAll("input[data-fid]").forEach((cb) => {
+        cb.addEventListener("click", (e) => e.stopPropagation());
+        cb.addEventListener("change", (e) => {
+          const fid = Number(e.target.dataset.fid);
+          if (e.target.checked) state.selectedIds.add(fid);
+          else state.selectedIds.delete(fid);
+          updateKPIsAndBadges();
+          if (state.view === "overview") renderOverview();
+          if (state.view === "duplicates") renderDuplicates();
+          if (state.view === "files") renderAllFiles();
+        });
+      });
+      container.querySelectorAll("[data-row-fid]").forEach((row) => {
+        row.addEventListener("click", (e) => {
+          if (e.target.closest("button") || e.target.closest("input")) return;
+          toggleFileSelection(Number(row.dataset.rowFid));
+        });
+      });
+      container.querySelectorAll("button[data-jump-dup]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          jumpToDupGroup(e.currentTarget.dataset.jumpDup);
+        });
+      });
+      container.querySelectorAll("button[data-act]").forEach((btn) => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          const act = e.currentTarget.dataset.act;
+          const p = e.currentTarget.dataset.path;
+          try {
+            await api(act === "open" ? "/api/open" : "/api/reveal", { method: "POST", body: JSON.stringify({ path: p }) });
+          } catch (err) {
+            toast(err.message, "error");
+          }
+        });
+      });
+    }
+
+    function smartSelect(keep) {
+      const targetList = getFilteredDupList();
+      if (!targetList.length) {
+        toast("当前模式下没有可勾选的分组", "warning");
+        return;
+      }
+      for (const g of targetList) for (const id of g.file_ids) state.selectedIds.delete(id);
+      let added = 0;
+      for (const g of targetList) {
+        const members = g.file_ids.map((id) => state.filesById.get(id)).filter(Boolean);
+        if (members.length < 2) continue;
+        members.sort((a, b) => keep === "oldest" ? a.mtime - b.mtime : b.mtime - a.mtime);
+        for (let i = 1; i < members.length; i++) { state.selectedIds.add(members[i].id); added++; }
+      }
+      updateKPIsAndBadges();
+      if (state.view === "overview") renderOverview();
+      if (state.view === "duplicates") renderDuplicates();
+      toast(`已勾选 ${added} 个多余副本（每组均保留 ${keep === "oldest" ? "最早" : "最新"} 1 份）`, "success");
+    }
+
+    // ================= 回收站视图与操作 =================
+    async function loadRecycleBin(showToastOnDone = false) {
+      if (state.recycleLoading) return;
+      state.recycleLoading = true;
+      const btnRef = document.getElementById("btnRefreshRecycle");
+      if (btnRef) btnRef.disabled = true;
+      try {
+        const data = await api("/api/recycle/list");
+        state.recycleItems = data.items || [];
+        state.recycleById = new Map(state.recycleItems.map((it) => [it.id, it]));
+        state.recycleByDrive = data.by_drive || {};
+        state.recycleTotalSize = Number(data.total_size || 0);
+        state.recycleSummary = { count: state.recycleItems.length, total_size: state.recycleTotalSize };
+        state.recycleLoaded = true;
+        // 清理已不存在的勾选
+        for (const rid of Array.from(state.recycleSelectedIds)) {
+          if (!state.recycleById.has(rid)) state.recycleSelectedIds.delete(rid);
+        }
+        if (data.disk_info) {
+          state.diskInfo = data.disk_info;
+          renderMiniDisks();
+        }
+        rebuildRecycleDriveSelect();
+        updateKPIsAndBadges();
+        renderRecycleBin();
+        if (showToastOnDone) toast(`回收站已刷新（${state.recycleItems.length.toLocaleString()} 项）`, "success");
+      } catch (err) {
+        toast("读取回收站失败：" + err.message, "error");
+      } finally {
+        state.recycleLoading = false;
+        if (btnRef) btnRef.disabled = false;
+      }
+    }
+
+    function getFilteredRecycleItems() {
+      const drv = state.recycleFilters.drive;
+      const typ = state.recycleFilters.type;
+      const kw = state.searchKw.trim().toLowerCase();
+      const sort = state.recycleFilters.sort;
+      let list = state.recycleItems.filter((it) => {
+        if (drv !== "all" && it.drive.toUpperCase() !== drv.toUpperCase()) return false;
+        if (typ !== "all" && it.file_type !== typ) return false;
+        if (kw && !it.name.toLowerCase().includes(kw) && !it.orig_path.toLowerCase().includes(kw)) return false;
+        return true;
+      });
+      if (sort === "size_desc") list.sort((a, b) => b.size - a.size || b.deleted_at - a.deleted_at);
+      else if (sort === "name_asc") list.sort((a, b) => a.name.localeCompare(b.name, "zh-CN"));
+      else list.sort((a, b) => b.deleted_at - a.deleted_at);
+      return list;
+    }
+
+    function renderRecycleBin() {
+      document.getElementById("recycleHeroTitle").textContent = `${state.recycleItems.length.toLocaleString()} 项 · ${fmtBytes(state.recycleTotalSize)}`;
+      const driveBox = document.getElementById("recycleDriveChips");
+      const drives = Object.keys(state.recycleByDrive || {}).sort();
+      driveBox.innerHTML = drives.map((d) => `<span class="drive-chip">${esc(d)} 盘 <strong>${fmtBytes(state.recycleByDrive[d])}</strong></span>`).join("");
+
+      const emptyBtn = document.getElementById("btnEmptyRecycle");
+      const curDrive = state.recycleFilters.drive;
+      emptyBtn.disabled = state.recycleItems.length === 0;
+      emptyBtn.textContent = curDrive === "all" ? "一键清空回收站" : `一键清空 ${curDrive} 盘回收站`;
+
+      const wrap = document.getElementById("recycleTableWrap");
+      const pager = document.getElementById("recyclePager");
+      const hint = document.getElementById("recycleFilterHint");
+
+      if (!state.recycleLoaded && state.recycleLoading) {
+        wrap.innerHTML = `<div class="empty"><div class="empty-title">正在读取 Windows 回收站…</div>请稍候，通常只需几毫秒。</div>`;
+        pager.innerHTML = "";
+        hint.textContent = "";
+        return;
+      }
+
+      if (!state.recycleItems.length) {
+        wrap.innerHTML = `<div class="empty"><div class="empty-title">回收站是空的</div>没有需要清理的已删除文件。</div>`;
+        pager.innerHTML = "";
+        hint.textContent = "共 0 项";
+        return;
+      }
+
+      const filtered = getFilteredRecycleItems();
+      const fSize = filtered.reduce((a, b) => a + b.size, 0);
+      hint.textContent = `当前筛选 ${filtered.length.toLocaleString()} 项（${fmtBytes(fSize)}）`;
+
+      if (!filtered.length) {
+        wrap.innerHTML = `<div class="empty"><div class="empty-title">没有符合筛选条件的项目</div>请切换盘符、类型或清空搜索关键词。</div>`;
+        pager.innerHTML = "";
+        return;
+      }
+
+      const maxSz = Math.max(...filtered.slice(0, 500).map((it) => it.size), 1);
+      const totalPages = Math.max(1, Math.ceil(filtered.length / RECYCLE_PAGE_SIZE));
+      if (state.recyclePage > totalPages) state.recyclePage = totalPages;
+      const start = (state.recyclePage - 1) * RECYCLE_PAGE_SIZE;
+      const items = filtered.slice(start, start + RECYCLE_PAGE_SIZE);
+      const allPageChecked = items.length > 0 && items.every((it) => state.recycleSelectedIds.has(it.id));
+
+      wrap.innerHTML = `
+        <div class="table-card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="col-chk"><input type="checkbox" class="chk" id="chkRecycleAllPage" ${allPageChecked ? "checked" : ""} title="全选/取消本页" /></th>
+                  <th class="col-name">原始文件名</th>
+                  <th class="col-src" style="width:74px;">盘符</th>
+                  <th class="col-type">类型</th>
+                  <th class="col-size">大小</th>
+                  <th class="col-time">删除时间</th>
+                  <th class="col-dir">原所在位置</th>
+                  <th class="col-act">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${items.map((it) => {
+                  const checked = state.recycleSelectedIds.has(it.id);
+                  const tm = TYPE_META[it.file_type] || TYPE_META.other;
+                  const pct = Math.max(it.size > 0 ? 3 : 0, Math.min(100, (it.size / maxSz) * 100));
+                  return `
+                    <tr class="${checked ? "selected" : ""}" data-rrow-id="${esc(it.id)}">
+                      <td class="col-chk"><input type="checkbox" class="chk" data-rid="${esc(it.id)}" ${checked ? "checked" : ""} /></td>
+                      <td class="col-name">
+                        <div class="name-cell-inner">
+                          <span class="type-dot-badge" style="background:${tm.soft};color:${tm.color};border:1px solid color-mix(in srgb, ${tm.color} 22%, transparent);">${tm.short}</span>
+                          <div class="name-text-wrap">
+                            <span class="name-main" title="${esc(it.orig_path)}">${esc(it.name)}</span>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="col-src" style="width:74px;"><span class="chip chip-drive">${esc(it.drive)}</span></td>
+                      <td class="col-type" style="color:var(--text-2);">${tm.label}</td>
+                      <td class="col-size td-size">
+                        ${fmtBytes(it.size)}
+                        <div class="micro-track" style="width:68px;margin-top:3px;"><div class="micro-fill" style="width:${pct}%;background:${tm.color};"></div></div>
+                      </td>
+                      <td class="col-time td-time">${fmtTime(it.deleted_at)}</td>
+                      <td class="col-dir td-dir" title="${esc(it.orig_dir)}">${esc(fmtShortDir(it.orig_dir))}</td>
+                      <td class="col-act">
+                        <div class="row-actions">
+                          <button class="btn-act restore" data-ract="restore" data-rid="${esc(it.id)}" title="还原到原位置">${ICON_RESTORE}<span>还原</span></button>
+                          <button class="btn-act danger" data-ract="delete" data-rid="${esc(it.id)}" title="彻底删除">${ICON_TRASH}<span>删除</span></button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      const headChk = document.getElementById("chkRecycleAllPage");
+      if (headChk) {
+        headChk.addEventListener("change", (e) => {
+          items.forEach((it) => {
+            if (e.target.checked) state.recycleSelectedIds.add(it.id);
+            else state.recycleSelectedIds.delete(it.id);
+          });
+          updateKPIsAndBadges();
+          renderRecycleBin();
+        });
+      }
+      wrap.querySelectorAll("input[data-rid]").forEach((cb) => {
+        cb.addEventListener("click", (e) => e.stopPropagation());
+        cb.addEventListener("change", (e) => {
+          const rid = e.target.dataset.rid;
+          if (e.target.checked) state.recycleSelectedIds.add(rid);
+          else state.recycleSelectedIds.delete(rid);
+          updateKPIsAndBadges();
+          renderRecycleBin();
+        });
+      });
+      wrap.querySelectorAll("[data-rrow-id]").forEach((row) => {
+        row.addEventListener("click", (e) => {
+          if (e.target.closest("button") || e.target.closest("input")) return;
+          const rid = row.dataset.rrowId;
+          if (state.recycleSelectedIds.has(rid)) state.recycleSelectedIds.delete(rid);
+          else state.recycleSelectedIds.add(rid);
+          updateKPIsAndBadges();
+          renderRecycleBin();
+        });
+      });
+      wrap.querySelectorAll("button[data-ract]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const act = e.currentTarget.dataset.ract;
+          const rid = e.currentTarget.dataset.rid;
+          if (act === "restore") executeRecycleRestore([rid]);
+          else openRecycleConfirm("delete", [rid]);
+        });
+      });
+
+      renderPager(pager, filtered.length, state.recyclePage, totalPages, (p) => {
+        state.recyclePage = p;
+        renderRecycleBin();
+        document.getElementById("contentScroll").scrollTop = 0;
+      });
+    }
+
+    function openRecycleConfirm(mode, ids) {
+      const modal = document.getElementById("recycleConfirmModal");
+      const title = document.getElementById("recycleConfirmTitle");
+      const body = document.getElementById("recycleConfirmBody");
+      const okBtn = document.getElementById("btnRecycleConfirmOk");
+
+      if (mode === "empty") {
+        const drv = state.recycleFilters.drive;
+        const targetText = drv === "all" ? "全部盘符的回收站" : `${drv} 盘回收站`;
+        const targetItems = drv === "all" ? state.recycleItems : state.recycleItems.filter((x) => x.drive.toUpperCase() === drv.toUpperCase());
+        const targetSize = targetItems.reduce((a, b) => a + b.size, 0);
+        state.pendingRecycleAction = { mode: "empty", drive: drv === "all" ? "" : drv };
+        title.innerHTML = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>确认一键清空${drv === "all" ? "回收站" : ` ${drv} 盘回收站`}？</span>`;
+        okBtn.textContent = "确认彻底清空";
+        okBtn.className = "btn btn-danger";
+        document.getElementById("btnRecycleConfirmCancel").textContent = "取消";
+        document.getElementById("btnRecycleConfirmCancel").disabled = false;
+        body.innerHTML = `
+          <div class="alert-box danger">警告：即将使用<strong>原生多线程极速引擎</strong>彻底清空<strong>${targetText}</strong>（约 <strong>${targetItems.length.toLocaleString()} 项 · ${fmtBytes(targetSize)}</strong>）。支持实时进度、超长路径目录，且可随时停止；清空后<strong>无法恢复</strong>！</div>
+          <div id="recycleEmptyProgress" style="display:none;margin-top:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--text-2);margin-bottom:6px;">
+              <span id="recycleEmptyText">正在启动多线程清空引擎…</span>
+              <span id="recycleEmptyPct" style="font-weight:700;color:var(--danger);">0%</span>
+            </div>
+            <div class="mini-disk-track" style="height:8px;border-radius:99px;"><div id="recycleEmptyBar" style="height:100%;width:4%;border-radius:99px;background:var(--danger);transition:width .2s ease;"></div></div>
+          </div>
+        `;
+      } else {
+        const targetList = ids.map((id) => state.recycleById.get(id)).filter(Boolean);
+        if (!targetList.length) return;
+        const total = targetList.reduce((a, b) => a + b.size, 0);
+        state.pendingRecycleAction = { mode: "delete", ids: targetList.map((x) => x.id) };
+        title.innerHTML = `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>确认彻底删除选中的 ${targetList.length} 项？</span>`;
+        okBtn.textContent = "确认彻底删除";
+        okBtn.className = "btn btn-danger";
+        const preview = targetList.slice(0, 8).map((x) => `<li>${esc(x.orig_path)}（${fmtBytes(x.size)}）</li>`).join("");
+        const more = targetList.length - 8;
+        body.innerHTML = `
+          <div class="alert-box danger">警告：即将使用多线程<strong>彻底永久删除 ${targetList.length} 项</strong>（共 <strong>${fmtBytes(total)}</strong>），删除后<strong>无法恢复</strong>，磁盘可用空间将立即增加！</div>
+          <div style="font-weight:600;color:var(--text);">待删除预览：</div>
+          <ul class="preview-ul">${preview}${more > 0 ? `<li style="color:var(--text-2);">…… 以及其余 ${more} 项</li>` : ""}</ul>
+        `;
+      }
+      modal.classList.add("open");
+    }
+
+    async function executeRecycleConfirmed() {
+      const act = state.pendingRecycleAction;
+      if (!act) return;
+      const okBtn = document.getElementById("btnRecycleConfirmOk");
+      const cancelBtn = document.getElementById("btnRecycleConfirmCancel");
+      okBtn.disabled = true;
+      okBtn.textContent = act.mode === "empty" ? "正在清空…" : "正在删除…";
+      try {
+        if (act.mode === "empty") {
+          state.recycleEmptying = true;
+          cancelBtn.textContent = "停止清空";
+          cancelBtn.disabled = false;
+          const progWrap = document.getElementById("recycleEmptyProgress");
+          const progText = document.getElementById("recycleEmptyText");
+          const progPct = document.getElementById("recycleEmptyPct");
+          const progBar = document.getElementById("recycleEmptyBar");
+          if (progWrap) progWrap.style.display = "block";
+
+          const startRes = await api("/api/recycle/empty", { method: "POST", body: JSON.stringify({ drive: act.drive }) });
+          const jobId = startRes.job_id;
+          if (!jobId) throw new Error(startRes.error || "启动清空任务失败");
+
+          await new Promise((resolve, reject) => {
+            const poll = async () => {
+              try {
+                const st = await api(`/api/recycle/empty/status?job_id=${encodeURIComponent(jobId)}`);
+                const tot = Number(st.total_items || 0);
+                const done = Number(st.done_items || 0);
+                const delFiles = Number(st.deleted_files || 0);
+                const freed = Number(st.freed_bytes || 0);
+                const pct = tot > 0 ? Math.min(st.status === "running" ? 99 : 100, Math.round((done / tot) * 100)) : (st.status === "running" ? 20 : 100);
+                if (progBar) progBar.style.width = Math.max(4, pct) + "%";
+                if (progPct) progPct.textContent = `${pct}%`;
+                if (progText) {
+                  progText.textContent = tot > 0
+                    ? `已完成 ${done.toLocaleString()} / ${tot.toLocaleString()} 项 · 已清理 ${delFiles.toLocaleString()} 个文件 · 释放 ${fmtBytes(freed)}`
+                    : `正在极速扫描并清理回收站…`;
+                }
+
+                if (st.status === "running") {
+                  state.recycleEmptyPollTimer = setTimeout(poll, 250);
+                  return;
+                }
+
+                state.recycleEmptyPollTimer = null;
+                resolve(st);
+              } catch (e) {
+                state.recycleEmptyPollTimer = null;
+                reject(e);
+              }
+            };
+            poll();
+          }).then(async (res) => {
+            document.getElementById("recycleConfirmModal").classList.remove("open");
+            if (res.disk_info) { state.diskInfo = res.disk_info; renderMiniDisks(); }
+            if (res.recycle_summary) state.recycleSummary = res.recycle_summary;
+            state.recycleSelectedIds.clear();
+            const sec = ((res.elapsed_ms || 0) / 1000).toFixed(2);
+            const failed = res.failed || [];
+            if (res.status === "cancelled") {
+              toast(`已停止清空回收站（已清理 ${Number(res.deleted_files || 0).toLocaleString()} 个文件，耗时 ${sec}s）`, "warning");
+            } else if (res.status === "error") {
+              toast(res.error || "清空回收站失败", "error");
+            } else {
+              toast(`已清空回收站：释放 ${fmtBytes(res.freed_bytes || 0)}，清理 ${Number(res.deleted_files || 0).toLocaleString()} 个文件（耗时 ${sec}s）`, "success");
+              if (failed.length) {
+                document.getElementById("resultTitle").textContent = "部分回收站项目未能删除";
+                document.getElementById("resultBody").innerHTML = `<div class="alert-box danger">以下 ${failed.length} 项未能彻底删除：<ul class="preview-ul" style="color:var(--danger);">${failed.slice(0,12).map(x=>`<li>${esc(x.path)} — ${esc(x.error)}</li>`).join("")}</ul></div>`;
+                document.getElementById("resultModal").classList.add("open");
+              }
+            }
+            await loadRecycleBin(false);
+          });
+        } else {
+          const res = await api("/api/recycle/delete", { method: "POST", body: JSON.stringify({ ids: act.ids }) });
+          document.getElementById("recycleConfirmModal").classList.remove("open");
+          const delIds = res.deleted_ids || [];
+          delIds.forEach((id) => state.recycleSelectedIds.delete(id));
+          state.sessionFreedBytes += res.freed_bytes || 0;
+          state.sessionFreedCount += delIds.length;
+          if (res.disk_info) { state.diskInfo = res.disk_info; renderMiniDisks(); }
+          if (res.recycle_summary) state.recycleSummary = res.recycle_summary;
+          const sec = ((res.elapsed_ms || 0) / 1000).toFixed(2);
+          const failed = res.failed || [];
+          document.getElementById("resultTitle").textContent = "回收站彻底删除完成";
+          let html = `<div class="alert-box safe">已彻底删除 <strong>${delIds.length}</strong> 项，立即释放 <strong>${fmtBytes(res.freed_bytes || 0)}</strong>（耗时 ${sec}s）。</div>`;
+          if (failed.length) {
+            html += `<div class="alert-box danger">以下 ${failed.length} 项未能删除：<ul class="preview-ul" style="color:var(--danger);">${failed.slice(0,10).map(x=>`<li>${esc(x.path)} — ${esc(x.error)}</li>`).join("")}</ul></div>`;
+          }
+          document.getElementById("resultBody").innerHTML = html;
+          document.getElementById("resultModal").classList.add("open");
+          await loadRecycleBin(false);
+        }
+      } catch (err) {
+        toast(err.message, "error");
+      } finally {
+        if (state.recycleEmptyPollTimer) {
+          clearTimeout(state.recycleEmptyPollTimer);
+          state.recycleEmptyPollTimer = null;
+        }
+        state.recycleEmptying = false;
+        okBtn.disabled = false;
+        okBtn.textContent = act.mode === "empty" ? "确认彻底清空" : "确认彻底删除";
+        cancelBtn.disabled = false;
+        cancelBtn.textContent = "取消";
+        state.pendingRecycleAction = null;
+      }
+    }
+
+    async function executeRecycleRestore(ids) {
+      if (!ids || !ids.length) return;
+      try {
+        const res = await api("/api/recycle/restore", { method: "POST", body: JSON.stringify({ ids }) });
+        const restored = res.restored_ids || [];
+        restored.forEach((id) => state.recycleSelectedIds.delete(id));
+        if (res.recycle_summary) state.recycleSummary = res.recycle_summary;
+        const failed = res.failed || [];
+        if (failed.length) {
+          toast(`已还原 ${restored.length} 项，${failed.length} 项失败：${failed[0].error}`, "warning");
+        } else {
+          toast(`已成功还原 ${restored.length} 项到原位置`, "success");
+        }
+        await loadRecycleBin(false);
+      } catch (err) {
+        toast("还原失败：" + err.message, "error");
+      }
+    }
+
+    function syncAfterMutation(res, removedPaths) {
+      const rmSet = new Set((removedPaths || []).map((p) => p.toLowerCase()));
+      state.files = state.files.filter((f) => !rmSet.has(f.path.toLowerCase()));
+      state.filesById = new Map(state.files.map((f) => [f.id, f]));
+      state.selectedIds.clear();
+
+      // 本地 O(N) 极速同步重复组与同名副本系列，无需后端重复回传几万组数组
+      if (res.duplicate_groups) {
+        state.duplicateGroups = res.duplicate_groups;
+      } else {
+        const nextDups = [];
+        for (const f of state.files) { f.dup_group_id = null; f.dup_count = 1; }
+        for (const g of state.duplicateGroups) {
+          const remIds = g.file_ids.filter((id) => state.filesById.has(id));
+          if (remIds.length < 2) continue;
+          const sz = state.filesById.get(remIds[0]).size;
+          const cnt = remIds.length;
+          const ng = Object.assign({}, g, { count: cnt, size: sz, reclaimable_size: sz * (cnt - 1), file_ids: remIds });
+          for (const id of remIds) {
+            const it = state.filesById.get(id);
+            if (it) { it.dup_group_id = ng.group_id; it.dup_count = cnt; }
+          }
+          nextDups.push(ng);
+        }
+        nextDups.sort((a, b) => b.reclaimable_size - a.reclaimable_size || b.count - a.count);
+        state.duplicateGroups = nextDups;
+      }
+
+      if (res.similar_name_groups) {
+        state.similarGroups = res.similar_name_groups;
+      } else {
+        const nextSims = [];
+        for (const g of state.similarGroups) {
+          const remIds = g.file_ids.filter((id) => state.filesById.has(id));
+          if (remIds.length < 2) continue;
+          const members = remIds.map((id) => state.filesById.get(id)).sort((a, b) => b.mtime - a.mtime);
+          const totalSz = members.reduce((a, b) => a + b.size, 0);
+          nextSims.push(Object.assign({}, g, {
+            count: members.length,
+            total_size: totalSz,
+            reclaimable_size: Math.max(0, totalSz - members[0].size),
+            file_ids: members.map((m) => m.id),
+          }));
+        }
+        nextSims.sort((a, b) => b.reclaimable_size - a.reclaimable_size || b.count - a.count);
+        state.similarGroups = nextSims;
+      }
+
+      if (res.summary) state.summary = res.summary;
+      if (res.visual_stats) state.visualStats = res.visual_stats;
+      if (res.disk_info) state.diskInfo = res.disk_info;
+      if (res.recycle_summary) state.recycleSummary = res.recycle_summary;
+
+      renderMiniDisks();
+      updateKPIsAndBadges();
+      if (state.view === "overview") renderOverview();
+      if (state.view === "duplicates") renderDuplicates();
+      if (state.view === "files") renderAllFiles();
+    }
+
+    function applyScanResult(res, isFromCache = false, cachedAt = 0) {
+      state.files = res.files || [];
+      state.filesById = new Map(state.files.map((f) => [f.id, f]));
+      state.duplicateGroups = res.duplicate_groups || [];
+      state.similarGroups = res.similar_name_groups || [];
+      state.summary = res.summary || state.summary;
+      state.visualStats = res.visual_stats || state.visualStats;
+      state.diskInfo = res.disk_info || state.diskInfo;
+      state.selectedIds.clear();
+      state.focusDupGroupId = null;
+      state.dupPage = 1;
+      state.allPage = 1;
+      state.isCacheView = isFromCache;
+      state.cachedAt = cachedAt || 0;
+
+      renderMiniDisks();
+      updateKPIsAndBadges();
+      renderOverview();
+      if (state.view === "duplicates") renderDuplicates();
+      if (state.view === "files") renderAllFiles();
+
+      if (!isFromCache) {
+        const sec = ((state.summary.elapsed_ms || 0) / 1000).toFixed(2);
+        const skippedLong = Number(state.summary.skipped_long_path_count || 0);
+        const longTip = skippedLong > 0 ? `（已安全跳过 ${skippedLong.toLocaleString()} 个超长路径）` : "";
+        toast(`扫描完成（${sec}s）：${state.summary.total_files.toLocaleString()} 个文件，${state.summary.dup_group_count.toLocaleString()} 组重复${longTip}`, "success");
+      } else {
+        toast(`已秒开上次扫描缓存（${state.summary.total_files.toLocaleString()} 个文件）`, "success");
+      }
+    }
+
+    async function startScan() {
+      closeAllMenus();
+      const selectedDirs = state.dirs.filter((d) => d.enabled);
+      if (!selectedDirs.length) {
+        toast("请先在「扫描目录」中启用至少一个文件夹", "warning");
+        switchView("dirs", true);
+        return;
+      }
+      if (state.scanning) return;
+      state.scanning = true;
+      const btn = document.getElementById("btnStartScan");
+      const btnTxt = document.getElementById("btnStartScanText");
+      const btnCancel = document.getElementById("btnCancelScan");
+      btn.disabled = true;
+      document.getElementById("btnScanMenuToggle").disabled = true;
+      btnTxt.textContent = "扫描中…";
+      btnCancel.disabled = false;
+      btnCancel.textContent = "停止扫描";
+
+      const strip = document.getElementById("scanStrip");
+      const lbl = document.getElementById("scanLabel");
+      const fill = document.getElementById("scanFill");
+      const pctEl = document.getElementById("scanPct");
+      strip.classList.add("active");
+      lbl.textContent = "正在启动原生多线程扫描引擎…";
+      fill.style.width = "10%";
+      pctEl.textContent = "";
+
+      try {
+        const { job_id } = await api("/api/scan", {
+          method: "POST",
+          body: JSON.stringify({ dirs: selectedDirs, min_size: state.scanMinSize }),
+        });
+        const poll = async () => {
+          try {
+            const st = await api(`/api/scan/status?job_id=${encodeURIComponent(job_id)}`);
+            if (st.status === "running") {
+              if (st.phase === "hashing") {
+                const tot = st.hash_total || 0, done = st.hashed_count || 0;
+                const p = tot > 0 ? Math.min(99, Math.round((done / tot) * 100)) : 50;
+                lbl.textContent = tot > 0 ? `多线程校验重复哈希：${done.toLocaleString()} / ${tot.toLocaleString()}` : `正在分组比对 ${st.scanned_count.toLocaleString()} 个文件…`;
+                fill.style.width = p + "%";
+                pctEl.textContent = tot > 0 ? p + "%" : "";
+              } else {
+                lbl.textContent = `极速遍历文件中：已检查 ${st.scanned_count.toLocaleString()} 个`;
+                fill.style.width = "26%";
+              }
+              state.pollTimer = setTimeout(poll, 240);
+            } else if (st.status === "done") {
+              fill.style.width = "100%";
+              pctEl.textContent = "100%";
+              lbl.textContent = "扫描完成！";
+              setTimeout(() => strip.classList.remove("active"), 700);
+              state.scanning = false;
+              btn.disabled = false;
+              document.getElementById("btnScanMenuToggle").disabled = false;
+              btnTxt.textContent = "重新扫描";
+              applyScanResult(st.result, false, 0);
+            } else if (st.status === "cancelled") {
+              state.scanning = false;
+              btn.disabled = false;
+              document.getElementById("btnScanMenuToggle").disabled = false;
+              btnTxt.textContent = "开始扫描";
+              strip.classList.remove("active");
+              toast("已停止扫描", "warning");
+            } else {
+              throw new Error(st.error || "扫描失败");
+            }
+          } catch (err) {
+            state.scanning = false;
+            btn.disabled = false;
+            document.getElementById("btnScanMenuToggle").disabled = false;
+            btnTxt.textContent = "开始扫描";
+            strip.classList.remove("active");
+            toast(err.message, "error");
+          }
+        };
+        poll();
+      } catch (err) {
+        state.scanning = false;
+        btn.disabled = false;
+        document.getElementById("btnScanMenuToggle").disabled = false;
+        btnTxt.textContent = "开始扫描";
+        strip.classList.remove("active");
+        toast(err.message, "error");
+      }
+    }
+
+    function openConfirmModal(mode) {
+      const files = [];
+      let total = 0;
+      for (const id of state.selectedIds) {
+        const f = state.filesById.get(id);
+        if (f) { files.push(f); total += f.size; }
+      }
+      if (!files.length) return;
+      state.deleteMode = mode === "permanent" ? "permanent" : "recycle";
+      const perm = state.deleteMode === "permanent";
+      const iconSvg = perm
+        ? '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+        : '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
+      document.getElementById("confirmTitle").innerHTML = `${iconSvg}<span>${perm ? "确认彻底永久删除？" : "确认移入回收站？"}</span>`;
+      const okBtn = document.getElementById("btnConfirmOk");
+      okBtn.textContent = perm ? "确认永久删除" : "确认移入回收站";
+      okBtn.className = perm ? "btn btn-danger" : "btn btn-primary";
+      const preview = files.slice(0, 8).map((f) => `<li>${esc(f.path)}</li>`).join("");
+      const more = files.length - 8;
+      document.getElementById("confirmBody").innerHTML = `
+        <div class="alert-box ${perm ? "danger" : "safe"}">
+          ${perm
+            ? `警告：即将<strong>彻底永久删除 ${files.length} 个文件</strong>（共 <strong>${fmtBytes(total)}</strong>），删除后无法从回收站找回！`
+            : `即将把 <strong>${files.length} 个文件</strong>（共 <strong>${fmtBytes(total)}</strong>）移入 Windows 回收站，可随时还原。清空回收站后 C 盘可用空间才会立即增加。`}
+        </div>
+        <div style="font-weight:600;color:var(--text);">待删除预览：</div>
+        <ul class="preview-ul">${preview}${more > 0 ? `<li style="color:var(--text-2);">…… 以及其余 ${more} 个文件</li>` : ""}</ul>
+      `;
+      document.getElementById("confirmModal").classList.add("open");
+    }
+
+    async function openMovePicker() {
+      const files = [];
+      let total = 0;
+      for (const id of state.selectedIds) {
+        const f = state.filesById.get(id);
+        if (f) { files.push(f); total += f.size; }
+      }
+      if (!files.length) return;
+      try {
+        const res = await api("/api/pick-folder", { method: "POST", body: "{}" });
+        if (!res.path) return;
+        state.pendingMoveTarget = res.path;
+        const preview = files.slice(0, 8).map((f) => `<li>${esc(f.path)}</li>`).join("");
+        const more = files.length - 8;
+        document.getElementById("moveBody").innerHTML = `
+          <div class="alert-box move">
+            即将把 <strong>${files.length} 个文件</strong>（共 <strong>${fmtBytes(total)}</strong>）安全迁移至：<br/>
+            <strong style="word-break:break-all;">${esc(res.path)}</strong><br/>
+            <span style="font-size:12px;">跨盘符将先复制并校验大小一致后再移除源文件；遇到同名文件自动加后缀防覆盖。</span>
+          </div>
+          <div style="font-weight:600;color:var(--text);">待迁移文件预览：</div>
+          <ul class="preview-ul">${preview}${more > 0 ? `<li style="color:var(--text-2);">…… 以及其余 ${more} 个文件</li>` : ""}</ul>
+        `;
+        document.getElementById("moveModal").classList.add("open");
+      } catch (err) { toast(err.message, "error"); }
+    }
+
+    async function executeMove() {
+      const paths = [];
+      for (const id of state.selectedIds) { const f = state.filesById.get(id); if (f) paths.push(f.path); }
+      if (!paths.length || !state.pendingMoveTarget) return;
+      const okBtn = document.getElementById("btnMoveOk");
+      okBtn.disabled = true; okBtn.textContent = "迁移中…";
+      try {
+        const res = await api("/api/move", { method: "POST", timeoutMs: 60000, body: JSON.stringify({ paths, target_dir: state.pendingMoveTarget }) });
+        document.getElementById("moveModal").classList.remove("open");
+        const moved = res.moved || [];
+        state.sessionFreedBytes += res.moved_bytes || 0;
+        state.sessionFreedCount += moved.length;
+        syncAfterMutation(res, moved);
+        const sec = ((res.elapsed_ms || 0) / 1000).toFixed(2);
+        const failed = res.failed || [];
+        document.getElementById("resultTitle").textContent = "迁移完成";
+        let html = `<div class="alert-box move">已成功迁移 <strong>${moved.length}</strong> 个文件（共 <strong>${fmtBytes(res.moved_bytes || 0)}</strong>，耗时 ${sec}s）到：<br/><strong style="word-break:break-all;">${esc(state.pendingMoveTarget)}</strong></div>`;
+        if (failed.length) {
+          html += `<div class="alert-box danger">以下 ${failed.length} 个文件未能迁移：<ul class="preview-ul" style="color:var(--danger);">${failed.slice(0,10).map(x=>`<li>${esc(x.path)} — ${esc(x.error)}</li>`).join("")}</ul></div>`;
+        }
+        document.getElementById("resultBody").innerHTML = html;
+        document.getElementById("resultModal").classList.add("open");
+      } catch (err) { toast(err.message, "error"); }
+      finally { okBtn.disabled = false; okBtn.textContent = "确认迁移"; }
+    }
+
+    async function executeDelete() {
+      const paths = [];
+      for (const id of state.selectedIds) { const f = state.filesById.get(id); if (f) paths.push(f.path); }
+      if (!paths.length) return;
+      const perm = state.deleteMode === "permanent";
+      const okBtn = document.getElementById("btnConfirmOk");
+      okBtn.disabled = true; okBtn.textContent = "处理中…";
+      try {
+        const res = await api("/api/delete", { method: "POST", timeoutMs: 60000, body: JSON.stringify({ paths, permanent: perm }) });
+        document.getElementById("confirmModal").classList.remove("open");
+        const deleted = res.deleted || [];
+        state.sessionFreedBytes += res.freed_bytes || 0;
+        state.sessionFreedCount += deleted.length;
+        syncAfterMutation(res, deleted);
+        const sec = ((res.elapsed_ms || 0) / 1000).toFixed(2);
+        const failed = res.failed || [];
+        document.getElementById("resultTitle").textContent = "清理完成";
+        let html = `<div class="alert-box safe">已成功${perm ? "永久删除" : "移入回收站"} <strong>${deleted.length}</strong> 个文件，释放空间 <strong>${fmtBytes(res.freed_bytes || 0)}</strong>（耗时 ${sec}s）。</div>`;
+        if (!perm) html += `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--text-3);margin-bottom:10px;"><span>提醒：清空回收站后 C 盘剩余可用空间才会立即增加。</span><button class="btn btn-soft btn-sm" id="btnJumpRecycleAfterDel">去回收站查看 / 清空 →</button></div>`;
+        if (failed.length) {
+          html += `<div class="alert-box danger">以下 ${failed.length} 个文件未能删除：<ul class="preview-ul" style="color:var(--danger);">${failed.slice(0,10).map(x=>`<li>${esc(x.path)} — ${esc(x.error)}</li>`).join("")}</ul></div>`;
+        }
+        document.getElementById("resultBody").innerHTML = html;
+        const jumpBtn = document.getElementById("btnJumpRecycleAfterDel");
+        if (jumpBtn) {
+          jumpBtn.addEventListener("click", () => {
+            document.getElementById("resultModal").classList.remove("open");
+            switchView("recycle", true);
+          });
+        }
+        document.getElementById("resultModal").classList.add("open");
+      } catch (err) { toast(err.message, "error"); }
+      finally {
+        okBtn.disabled = false;
+        okBtn.textContent = perm ? "确认永久删除" : "确认移入回收站";
+      }
+    }
+
+    // ================= 全局事件绑定 =================
+    document.addEventListener("click", closeAllMenus);
+    document.querySelectorAll(".modal-bg").forEach((bg) => {
+      bg.addEventListener("click", (e) => {
+        if (e.target === bg) {
+          if (bg.id === "recycleConfirmModal" && state.recycleEmptying) return;
+          bg.classList.remove("open");
+        }
+      });
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.altKey && e.key === "ArrowLeft") {
+        e.preventDefault();
+        goBack();
+      } else if (e.key === "Escape") {
+        closeAllMenus();
+        document.querySelectorAll(".modal-bg.open").forEach((m) => {
+          if (m.id === "recycleConfirmModal" && state.recycleEmptying) return;
+          m.classList.remove("open");
+        });
+      }
+    });
+
+    // 扫描门槛组合菜单
+    document.getElementById("btnScanMenuToggle").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const split = document.getElementById("splitScan");
+      const wasOpen = split.classList.contains("open");
+      closeAllMenus();
+      if (!wasOpen) split.classList.add("open");
+    });
+    document.querySelectorAll("#scanMenu .c-opt").forEach((opt) => {
+      opt.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.scanMinSize = Number(opt.dataset.minsize) || 0;
+        document.getElementById("scanThresholdTag").textContent = opt.dataset.tag;
+        document.querySelectorAll("#scanMenu .c-opt").forEach((o) => o.classList.toggle("selected", o === opt));
+        document.getElementById("splitScan").classList.remove("open");
+        toast(`已切换扫描门槛：${opt.dataset.tag}（下次扫描生效）`, "success");
+      });
+    });
+
+    document.querySelectorAll(".nav-item").forEach((btn) => btn.addEventListener("click", () => switchView(btn.dataset.view, true)));
+    document.getElementById("btnBack").addEventListener("click", goBack);
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      applyTheme((document.documentElement.getAttribute("data-theme") || "light") === "light" ? "dark" : "light");
+    });
+    document.getElementById("btnStartScan").addEventListener("click", startScan);
+    document.getElementById("btnCancelScan").addEventListener("click", async () => {
+      const btn = document.getElementById("btnCancelScan");
+      btn.disabled = true; btn.textContent = "正在停止…";
+      try { await api("/api/scan/cancel", { method: "POST", body: "{}" }); }
+      catch (err) { toast(err.message, "error"); }
+    });
+    document.getElementById("btnRefreshDisk").addEventListener("click", async () => {
+      try {
+        const d = await api("/api/init");
+        state.diskInfo = d.disk_info || [];
+        renderMiniDisks();
+        toast("已刷新磁盘空间", "success");
+      } catch (err) { toast(err.message, "error"); }
+    });
+
+    const searchInput = document.getElementById("globalSearch");
+    const searchBox = document.getElementById("searchBox");
+    searchInput.addEventListener("input", (e) => {
+      const val = e.target.value;
+      searchBox.classList.toggle("has-val", !!val);
+      clearTimeout(state.searchTimer);
+      state.searchTimer = setTimeout(() => {
+        state.searchKw = val;
+        state.dupPage = 1;
+        state.allPage = 1;
+        state.recyclePage = 1;
+        if (state.view === "duplicates") renderDuplicates();
+        else if (state.view === "files") renderAllFiles();
+        else if (state.view === "recycle") renderRecycleBin();
+      }, 220);
+    });
+    document.getElementById("btnSearchClear").addEventListener("click", () => {
+      searchInput.value = "";
+      searchBox.classList.remove("has-val");
+      state.searchKw = "";
+      state.dupPage = 1;
+      state.allPage = 1;
+      state.recyclePage = 1;
+      if (state.view === "duplicates") renderDuplicates();
+      else if (state.view === "files") renderAllFiles();
+      else if (state.view === "recycle") renderRecycleBin();
+      searchInput.focus();
+    });
+
+    document.getElementById("btnOverviewSmartClean").addEventListener("click", () => {
+      state.dupSubMode = "exact";
+      updateDupSubButtons();
+      smartSelect("newest");
+    });
+    document.getElementById("btnGoAllBySize").addEventListener("click", () => {
+      navigateWithHistory("files");
+      state.allSortKey = "size";
+      state.allSortDir = "desc";
+      state.filters.source = "all";
+      state.filters.type = "all";
+      state.filters.minSize = "0";
+      state.filters.age = "0";
+      customSelects.get("selFilterSource").setValue("all", true);
+      customSelects.get("selFilterType").setValue("all", true);
+      customSelects.get("selFilterSize").setValue("0", true);
+      customSelects.get("selFilterAge").setValue("0", true);
+      document.getElementById("filterOnlyDup").checked = false;
+      document.getElementById("filterOnlySelected").checked = false;
+      syncFilterPills();
+      state.allPage = 1;
+      renderAllFiles();
+    });
+
+    document.querySelectorAll("#dupSubMode .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.dupSubMode = btn.dataset.sub;
+        state.focusDupGroupId = null;
+        state.dupPage = 1;
+        updateDupSubButtons();
+        renderDuplicates();
+      });
+    });
+    document.getElementById("btnClearDupFocus").addEventListener("click", () => {
+      state.focusDupGroupId = null; state.dupPage = 1; renderDuplicates();
+    });
+    document.getElementById("btnKeepNewest").addEventListener("click", () => smartSelect("newest"));
+    document.getElementById("btnKeepOldest").addEventListener("click", () => smartSelect("oldest"));
+    document.getElementById("btnClearDupSel").addEventListener("click", () => {
+      for (const g of getFilteredDupList()) for (const id of g.file_ids) state.selectedIds.delete(id);
+      updateKPIsAndBadges();
+      renderDuplicates();
+    });
+
+    ["filterOnlyDup", "filterOnlySelected"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", () => {
+        syncFilterPills();
+        state.allPage = 1;
+        renderAllFiles();
+      });
+    });
+    document.getElementById("btnResetFilters").addEventListener("click", () => {
+      state.filters.source = "all";
+      state.filters.type = "all";
+      state.filters.minSize = "0";
+      state.filters.age = "0";
+      customSelects.get("selFilterSource").setValue("all", true);
+      customSelects.get("selFilterType").setValue("all", true);
+      customSelects.get("selFilterSize").setValue("0", true);
+      customSelects.get("selFilterAge").setValue("0", true);
+      document.getElementById("filterOnlyDup").checked = false;
+      document.getElementById("filterOnlySelected").checked = false;
+      searchInput.value = "";
+      searchBox.classList.remove("has-val");
+      state.searchKw = "";
+      syncFilterPills();
+      state.allPage = 1;
+      renderAllFiles();
+    });
+    document.getElementById("btnSelPage").addEventListener("click", () => {
+      const f = getFilteredAll();
+      const s = (state.allPage - 1) * ALL_PAGE_SIZE;
+      f.slice(s, s + ALL_PAGE_SIZE).forEach((item) => state.selectedIds.add(item.id));
+      updateKPIsAndBadges();
+      renderAllFiles();
+    });
+    document.getElementById("btnSelFiltered").addEventListener("click", () => {
+      const f = getFilteredAll();
+      f.forEach((item) => state.selectedIds.add(item.id));
+      updateKPIsAndBadges();
+      renderAllFiles();
+      toast(`已勾选筛选结果中的 ${f.length.toLocaleString()} 个文件`, "success");
+    });
+    document.getElementById("btnSelClear").addEventListener("click", () => {
+      state.selectedIds.clear();
+      updateKPIsAndBadges();
+      renderAllFiles();
+    });
+    document.getElementById("btnToggleDirs").addEventListener("click", () => {
+      const anyOff = state.dirs.some((d) => !d.enabled);
+      state.dirs.forEach((d) => { d.enabled = anyOff; });
+      updateKPIsAndBadges();
+      renderDirs();
+    });
+    document.getElementById("btnAddFolder").addEventListener("click", async () => {
+      try {
+        const res = await api("/api/pick-folder", { method: "POST", body: "{}" });
+        if (!res.path) return;
+        const norm = res.path.replace(/\//g, "\\").toLowerCase();
+        if (state.dirs.some((d) => d.path.replace(/\//g, "\\").toLowerCase() === norm)) {
+          toast("该目录已在扫描列表中", "warning"); return;
+        }
+        state.dirs.push({ id: "custom_" + Date.now(), label: "自定义目录", category: "custom", path: res.path, enabled: true, note: "手动添加的目录" });
+        updateKPIsAndBadges();
+        renderDirs();
+        toast("已添加自定义目录", "success");
+      } catch (err) { toast(err.message, "error"); }
+    });
+    document.getElementById("btnDockMove").addEventListener("click", openMovePicker);
+    document.getElementById("btnDockClear").addEventListener("click", () => {
+      state.selectedIds.clear();
+      updateKPIsAndBadges();
+      if (state.view === "overview") renderOverview();
+      if (state.view === "duplicates") renderDuplicates();
+      if (state.view === "files") renderAllFiles();
+    });
+    document.getElementById("btnDockRecycle").addEventListener("click", () => openConfirmModal("recycle"));
+    document.getElementById("btnDockPermDelete").addEventListener("click", () => openConfirmModal("permanent"));
+    document.getElementById("btnConfirmCancel").addEventListener("click", () => document.getElementById("confirmModal").classList.remove("open"));
+    document.getElementById("btnConfirmOk").addEventListener("click", executeDelete);
+    document.getElementById("btnMoveCancel").addEventListener("click", () => document.getElementById("moveModal").classList.remove("open"));
+    document.getElementById("btnMoveOk").addEventListener("click", executeMove);
+    document.getElementById("btnResultOk").addEventListener("click", () => document.getElementById("resultModal").classList.remove("open"));
+
+    // 回收站事件绑定
+    document.getElementById("btnRefreshRecycle").addEventListener("click", () => loadRecycleBin(true));
+    document.getElementById("btnEmptyRecycle").addEventListener("click", () => openRecycleConfirm("empty", []));
+    document.getElementById("btnRecycleSelPage").addEventListener("click", () => {
+      const f = getFilteredRecycleItems();
+      const s = (state.recyclePage - 1) * RECYCLE_PAGE_SIZE;
+      f.slice(s, s + RECYCLE_PAGE_SIZE).forEach((it) => state.recycleSelectedIds.add(it.id));
+      updateKPIsAndBadges();
+      renderRecycleBin();
+    });
+    document.getElementById("btnRecycleSelFiltered").addEventListener("click", () => {
+      const f = getFilteredRecycleItems();
+      f.forEach((it) => state.recycleSelectedIds.add(it.id));
+      updateKPIsAndBadges();
+      renderRecycleBin();
+      toast(`已勾选筛选结果中的 ${f.length.toLocaleString()} 项`, "success");
+    });
+    document.getElementById("btnRecycleSelClear").addEventListener("click", () => {
+      state.recycleSelectedIds.clear();
+      updateKPIsAndBadges();
+      renderRecycleBin();
+    });
+    document.getElementById("btnRecycleDockRestore").addEventListener("click", () => {
+      executeRecycleRestore(Array.from(state.recycleSelectedIds));
+    });
+    document.getElementById("btnRecycleDockClear").addEventListener("click", () => {
+      state.recycleSelectedIds.clear();
+      updateKPIsAndBadges();
+      renderRecycleBin();
+    });
+    document.getElementById("btnRecycleDockDelete").addEventListener("click", () => {
+      openRecycleConfirm("delete", Array.from(state.recycleSelectedIds));
+    });
+    document.getElementById("btnRecycleConfirmCancel").addEventListener("click", async () => {
+      if (state.recycleEmptying) {
+        const btn = document.getElementById("btnRecycleConfirmCancel");
+        btn.disabled = true;
+        btn.textContent = "正在停止…";
+        try { await api("/api/recycle/empty/cancel", { method: "POST", body: "{}" }); }
+        catch (err) { toast(err.message, "error"); btn.disabled = false; btn.textContent = "停止清空"; }
+        return;
+      }
+      document.getElementById("recycleConfirmModal").classList.remove("open");
+    });
+    document.getElementById("btnRecycleConfirmOk").addEventListener("click", executeRecycleConfirmed);
+
+    async function init() {
+      applyTheme(localStorage.getItem("fc_theme") || "light");
+      initCustomSelects();
+      setInterval(() => {
+        fetch("/api/ping", { cache: "no-store" }).catch(() => {});
+      }, 4000);
+      try {
+        const data = await api("/api/init");
+        state.dirs = data.default_dirs || [];
+        state.diskInfo = data.disk_info || [];
+        if (data.recycle_summary) state.recycleSummary = data.recycle_summary;
+        renderMiniDisks();
+        updateKPIsAndBadges();
+        renderOverview();
+        renderDirs();
+
+        const cache = await api("/api/last-scan").catch(() => ({ has_cache: false }));
+        if (cache && cache.has_cache && cache.result) {
+          applyScanResult(cache.result, true, cache.cached_at || 0);
+        }
+      } catch (err) {
+        toast("初始化失败：" + err.message, "error");
+      }
+    }
+    init();
+  </script>
+</body>
+</html>
