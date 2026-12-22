@@ -3,10 +3,18 @@
   <h1>轻清 · 微信与浏览器文件清理工具</h1>
   <p>QingQing File Cleaner — 零依赖、单文件、纯本地的 Windows 重复文件与回收站可视化清理工具</p>
   <p>
+    <a href="https://github.com/dmggs/qingqing-file-cleaner/releases/latest"><img src="https://img.shields.io/github/v/release/dmggs/qingqing-file-cleaner?style=flat-square&label=Release&color=1c1d21" alt="Latest Release" /></a>
     <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-1c1d21?style=flat-square" alt="Platform" />
     <img src="https://img.shields.io/badge/Engine-.NET%20Framework%204.x%20Native-2f5ea8?style=flat-square" alt="Engine" />
     <img src="https://img.shields.io/badge/Dependencies-Zero-247a5e?style=flat-square" alt="Dependencies" />
     <img src="https://img.shields.io/badge/License-MIT-52525b?style=flat-square" alt="License" />
+  </p>
+  <p>
+    <strong><a href="https://github.com/dmggs/qingqing-file-cleaner/releases/latest/download/QingQingFileCleaner-win-x64.exe">⬇️ 直接下载最新版（.exe）</a></strong>
+    &nbsp;·&nbsp;
+    <a href="https://github.com/dmggs/qingqing-file-cleaner/releases">全部版本 Releases</a>
+    &nbsp;·&nbsp;
+    <a href="./CHANGELOG.md">更新日志</a>
   </p>
 </div>
 
@@ -46,7 +54,11 @@
 ## 使用与构建
 
 ### 方式一：直接下载发布版（推荐）
-前往本仓库 **Releases** 页面下载 `QingQingFileCleaner-win-x64.exe`（可对照 `SHA256SUMS.txt` 校验完整性），双击即可运行。
+- **一键下载最新版**：[QingQingFileCleaner-win-x64.exe](https://github.com/dmggs/qingqing-file-cleaner/releases/latest/download/QingQingFileCleaner-win-x64.exe)
+- **校验文件**：[SHA256SUMS.txt](https://github.com/dmggs/qingqing-file-cleaner/releases/latest/download/SHA256SUMS.txt)
+- **历史版本与发布说明**：[GitHub Releases 页面](https://github.com/dmggs/qingqing-file-cleaner/releases)
+
+下载后双击即可运行，链接会自动指向最新发布版本。
 
 > **运行要求**：Windows 10 / 11（64 位），系统自带 `.NET Framework 4.x` 与 Microsoft Edge（或 Chrome）即可，无需额外安装任何运行时。
 
